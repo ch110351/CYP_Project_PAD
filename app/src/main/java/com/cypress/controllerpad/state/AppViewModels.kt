@@ -1,0 +1,276 @@
+package com.cypress.controllerpad.state
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.cypress.controllerpad.data.repository.DemoRepository
+import com.cypress.controllerpad.domain.model.AppSettings
+import com.cypress.controllerpad.domain.model.ButtonBehavior
+import com.cypress.controllerpad.domain.model.ButtonSize
+import com.cypress.controllerpad.domain.model.EditorDraft
+import com.cypress.controllerpad.domain.model.LanguageOption
+import com.cypress.controllerpad.domain.model.NetworkUiModel
+import com.cypress.controllerpad.domain.model.OrientationOption
+import com.cypress.controllerpad.domain.model.ScenarioPage
+import com.cypress.controllerpad.domain.model.ThemeOption
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+data class HomeUiState(
+    val appSettings: AppSettings = AppSettings(),
+    val pages: List<ScenarioPage> = emptyList(),
+    val network: NetworkUiModel = NetworkUiModel("", "", "", "", "", false),
+    val selectedPageIndex: Int = 0,
+    val deviceName: String = "",
+    val message: String? = null
+)
+
+class AppViewModel(private val repository: DemoRepository) : ViewModel() {
+    val settings = repository.settings
+    val network = repository.network
+
+    fun setTheme(theme: ThemeOption) = repository.setTheme(theme)
+    fun setLanguage(language: LanguageOption) = repository.setLanguage(language)
+    fun setOrientation(option: OrientationOption) = repository.setOrientation(option)
+    fun setUse24HourTime(value: Boolean) = repository.setUse24HourTime(value)
+    fun setPassword(password: String) = repository.setPassword(password)
+    fun setLockEnabled(enabled: Boolean) = repository.setLockEnabled(enabled)
+    fun completeSetup() = repository.completeSetup()
+    fun verifyPassword(input: String) = repository.verifyPassword(input)
+    fun updateNetwork(network: NetworkUiModel) = repository.updateNetwork(network)
+}
+
+class HomeViewModel(private val repository: DemoRepository) : ViewModel() {
+    private val local = MutableStateFlow(HomeUiState())
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        repository.settings,
+        repository.scenarioPages,
+        repository.network,
+        local
+    ) { settings, pages, network, localState ->
+        val resolvedPages = if (localState.pages.isNotEmpty()) localState.pages else pages
+        val safeIndex = localState.selectedPageIndex.coerceIn(0, (resolvedPages.size - 1).coerceAtLeast(0))
+        localState.copy(
+            appSettings = settings,
+            pages = resolvedPages,
+            network = network,
+            deviceName = repository.getDeviceInfo().projectName,
+            selectedPageIndex = safeIndex
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    fun selectPage(index: Int) {
+        local.update { current ->
+            current.copy(selectedPageIndex = index.coerceIn(0, (current.pages.size - 1).coerceAtLeast(0)))
+        }
+    }
+
+    fun triggerButton(buttonId: String) {
+        val page = uiState.value.pages.getOrNull(uiState.value.selectedPageIndex) ?: return
+        val button = page.buttons.firstOrNull { it.id == buttonId } ?: return
+
+        val updatedPages = uiState.value.pages.map { scenarioPage ->
+            if (scenarioPage.id != page.id) {
+                scenarioPage
+            } else {
+                scenarioPage.copy(
+                    buttons = scenarioPage.buttons.map { controlButton ->
+                        if (controlButton.id != buttonId) {
+                            controlButton
+                        } else {
+                            when (controlButton.behavior) {
+                                ButtonBehavior.TOGGLE -> controlButton.copy(isActive = !controlButton.isActive)
+                                else -> controlButton.copy(isActive = true)
+                            }
+                        }
+                    }
+                )
+            }
+        }
+
+        local.update {
+            it.copy(
+                pages = updatedPages,
+                message = "${button.label} triggered (mock)"
+            )
+        }
+    }
+
+    fun clearMessage() {
+        local.update { it.copy(message = null) }
+    }
+}
+
+data class PasswordUiState(
+    val input: String = "",
+    val error: String? = null
+)
+
+class PasswordViewModel(private val repository: DemoRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(PasswordUiState())
+    val uiState: StateFlow<PasswordUiState> = _uiState
+
+    fun appendDigit(digit: String) {
+        if (_uiState.value.input.length < 8) {
+            _uiState.update { it.copy(input = it.input + digit, error = null) }
+        }
+    }
+
+    fun removeLast() {
+        _uiState.update { it.copy(input = it.input.dropLast(1), error = null) }
+    }
+
+    fun clear() {
+        _uiState.value = PasswordUiState()
+    }
+
+    fun submit(onSuccess: () -> Unit) {
+        if (repository.verifyPassword(_uiState.value.input)) {
+            clear()
+            onSuccess()
+        } else {
+            _uiState.update { it.copy(error = "Incorrect password") }
+        }
+    }
+}
+
+data class SetupUiState(
+    val currentStep: Int = 0,
+    val selectedLanguage: LanguageOption = LanguageOption.ENGLISH,
+    val selectedOrientation: OrientationOption = OrientationOption.LANDSCAPE,
+    val networkName: String = "CYP Demo Room",
+    val ipAddress: String = "192.168.50.42",
+    val use24HourTime: Boolean = true,
+    val password: String = "1357"
+)
+
+class SetupViewModel(private val repository: DemoRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(SetupUiState())
+    val uiState: StateFlow<SetupUiState> = _uiState
+
+    fun nextStep() {
+        _uiState.update { it.copy(currentStep = (it.currentStep + 1).coerceAtMost(5)) }
+    }
+
+    fun previousStep() {
+        _uiState.update { it.copy(currentStep = (it.currentStep - 1).coerceAtLeast(0)) }
+    }
+
+    fun setLanguage(language: LanguageOption) = _uiState.update { it.copy(selectedLanguage = language) }
+    fun setOrientation(option: OrientationOption) = _uiState.update { it.copy(selectedOrientation = option) }
+    fun setNetworkName(value: String) = _uiState.update { it.copy(networkName = value) }
+    fun setIpAddress(value: String) = _uiState.update { it.copy(ipAddress = value) }
+    fun setUse24HourTime(value: Boolean) = _uiState.update { it.copy(use24HourTime = value) }
+    fun setPassword(value: String) = _uiState.update { it.copy(password = value) }
+
+    fun finishSetup() {
+        repository.setLanguage(_uiState.value.selectedLanguage)
+        repository.setOrientation(_uiState.value.selectedOrientation)
+        repository.setUse24HourTime(_uiState.value.use24HourTime)
+        repository.setPassword(_uiState.value.password)
+        repository.completeSetup()
+        repository.updateNetwork(
+            repository.network.value.copy(
+                ssid = _uiState.value.networkName,
+                ipAddress = _uiState.value.ipAddress
+            )
+        )
+    }
+}
+
+data class SettingsUiState(
+    val settings: AppSettings = AppSettings(),
+    val network: NetworkUiModel = NetworkUiModel("", "", "", "", "", false)
+)
+
+class SettingsViewModel(private val repository: DemoRepository) : ViewModel() {
+    val uiState: StateFlow<SettingsUiState> = combine(repository.settings, repository.network) { settings, network ->
+        SettingsUiState(settings, network)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    fun setTheme(theme: ThemeOption) = repository.setTheme(theme)
+    fun setLanguage(language: LanguageOption) = repository.setLanguage(language)
+    fun setLockEnabled(enabled: Boolean) = repository.setLockEnabled(enabled)
+    fun setUse24HourTime(enabled: Boolean) = repository.setUse24HourTime(enabled)
+    fun updateNetwork(network: NetworkUiModel) = repository.updateNetwork(network)
+    fun getDeviceInfo() = repository.getDeviceInfo()
+    fun getThemes() = repository.getThemes()
+    fun getLanguages() = repository.getLanguages()
+}
+
+data class EditorUiState(
+    val pages: List<ScenarioPage> = emptyList(),
+    val selectedPageId: String = "",
+    val selectedButtonId: String = "",
+    val draft: EditorDraft? = null
+)
+
+class EditorViewModel(private val repository: DemoRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(EditorUiState())
+    val uiState: StateFlow<EditorUiState> = combine(repository.scenarioPages, _uiState) { pages, local ->
+        val initialPage = local.selectedPageId.ifBlank { pages.firstOrNull()?.id.orEmpty() }
+        val page = pages.firstOrNull { it.id == initialPage } ?: pages.firstOrNull()
+        val initialButton = local.selectedButtonId.ifBlank { page?.buttons?.firstOrNull()?.id.orEmpty() }
+        val button = page?.buttons?.firstOrNull { it.id == initialButton }
+        val draft = local.draft ?: button?.let {
+            EditorDraft(
+                scenarioPageId = page.id,
+                buttonId = it.id,
+                label = it.label,
+                iconName = it.iconName,
+                size = it.size,
+                behavior = it.behavior,
+                actionMode = if (it.actionBinding is com.cypress.controllerpad.domain.model.ActionBinding.Macro) "Macro" else "Command",
+                targetId = when (val binding = it.actionBinding) {
+                    is com.cypress.controllerpad.domain.model.ActionBinding.Command -> binding.commandId
+                    is com.cypress.controllerpad.domain.model.ActionBinding.Macro -> binding.macroId
+                }
+            )
+        }
+        local.copy(
+            pages = pages,
+            selectedPageId = page?.id.orEmpty(),
+            selectedButtonId = button?.id.orEmpty(),
+            draft = draft
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EditorUiState())
+
+    fun selectPage(pageId: String) {
+        _uiState.update { it.copy(selectedPageId = pageId, selectedButtonId = "", draft = null) }
+    }
+
+    fun selectButton(buttonId: String) {
+        _uiState.update { it.copy(selectedButtonId = buttonId, draft = null) }
+    }
+
+    fun updateDraft(transform: (EditorDraft) -> EditorDraft) {
+        _uiState.update { state -> state.copy(draft = state.draft?.let(transform)) }
+    }
+
+    fun saveDraft() {
+        _uiState.value.draft?.let(repository::updateButtonDraft)
+    }
+
+    fun macroOptions() = repository.getMacros()
+    fun commandOptions() = repository.getCommands()
+}
+
+class RepositoryViewModelFactory(private val repository: DemoRepository) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        @Suppress("UNCHECKED_CAST")
+        return when {
+            modelClass.isAssignableFrom(AppViewModel::class.java) -> AppViewModel(repository) as T
+            modelClass.isAssignableFrom(HomeViewModel::class.java) -> HomeViewModel(repository) as T
+            modelClass.isAssignableFrom(PasswordViewModel::class.java) -> PasswordViewModel(repository) as T
+            modelClass.isAssignableFrom(SetupViewModel::class.java) -> SetupViewModel(repository) as T
+            modelClass.isAssignableFrom(SettingsViewModel::class.java) -> SettingsViewModel(repository) as T
+            modelClass.isAssignableFrom(EditorViewModel::class.java) -> EditorViewModel(repository) as T
+            else -> error("Unknown ViewModel: ${modelClass.simpleName}")
+        }
+    }
+}
