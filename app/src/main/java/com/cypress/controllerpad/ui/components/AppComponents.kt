@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,11 +16,14 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,18 +35,27 @@ import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VolumeDown
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -60,20 +73,27 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import com.cypress.controllerpad.domain.model.ButtonBehavior
 import com.cypress.controllerpad.domain.model.ButtonSize
 import com.cypress.controllerpad.domain.model.ControlButton
+import com.cypress.controllerpad.domain.model.ControlTileStyle
 import com.cypress.controllerpad.domain.model.ScenarioLayoutType
 import com.cypress.controllerpad.ui.theme.AccentAmber
 import com.cypress.controllerpad.ui.theme.AccentBlue
@@ -199,8 +219,9 @@ fun ScenarioControlTile(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val accent = tileAccent(button.behavior)
-    val bgColor = if (button.isActive) accent.copy(alpha = 0.14f) else MidnightPanel
-    val strokeColor = if (button.isActive) accent.copy(alpha = 0.7f) else MidnightStroke
+    val bgColor = if (button.isActive) accent.copy(alpha = 0.16f) else MidnightPanel
+    val strokeColor = if (button.isActive) accent.copy(alpha = 0.8f) else MidnightStroke
+    val tileShape = RoundedCornerShape(tileCornerRadius(button.size))
     val pressedScale by animateFloatAsState(
         targetValue = if (isPressed) 0.975f else 1f,
         animationSpec = tween(durationMillis = 110),
@@ -213,7 +234,7 @@ fun ScenarioControlTile(
     )
     Card(
         modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
+            .clip(tileShape)
             .graphicsLayer {
                 scaleX = pressedScale
                 scaleY = pressedScale
@@ -224,39 +245,11 @@ fun ScenarioControlTile(
                 indication = null,
                 onClick = onClick
             )
-            .border(1.dp, strokeColor, RoundedCornerShape(26.dp)),
+            .border(1.dp, strokeColor, tileShape),
         colors = CardDefaults.cardColors(containerColor = bgColor),
-        shape = RoundedCornerShape(26.dp)
+        shape = tileShape
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(accent.copy(alpha = 0.14f), RoundedCornerShape(18.dp))
-                    .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(18.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    iconFromName(button.iconName),
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = button.label,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        ScenarioTileContent(button = button, accent = accent)
     }
 }
 
@@ -286,41 +279,338 @@ fun ScenarioGridLayout(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        val tileWidth = fixedTileWidthForFourByTwo(maxWidth, horizontalGap)
-        val tileHeight = 188.dp
-        val rowsOfButtons = buttons.chunked(columns)
-        val gridWidth = tileWidth * columns + horizontalGap * (columns - 1)
-        val gridHeight = tileHeight * rows + verticalGap * (rows - 1)
+        val cellWidth = (maxWidth - horizontalGap * (columns - 1)) / columns
+        val cellHeight = (maxHeight - verticalGap * (rows - 1)) / rows
+        val placements = remember(buttons, columns, rows) {
+            buildScenarioPlacements(buttons, columns, rows)
+        }
 
-        Column(
+        Box(modifier = Modifier.fillMaxSize()) {
+            placements.forEach { placement ->
+                val tileWidth = cellWidth * placement.button.size.columnSpan + horizontalGap * (placement.button.size.columnSpan - 1)
+                val tileHeight = cellHeight * placement.button.size.rowSpan + verticalGap * (placement.button.size.rowSpan - 1)
+
+                ScenarioControlTile(
+                    button = placement.button,
+                    modifier = Modifier
+                        .offset(
+                            x = (cellWidth + horizontalGap) * placement.column,
+                            y = (cellHeight + verticalGap) * placement.row
+                        )
+                        .width(tileWidth)
+                        .height(tileHeight),
+                    onClick = { onButtonClick(placement.button) }
+                )
+            }
+        }
+    }
+}
+
+private data class ScenarioPlacement(
+    val button: ControlButton,
+    val row: Int,
+    val column: Int
+)
+
+private fun buildScenarioPlacements(
+    buttons: List<ControlButton>,
+    columns: Int,
+    rows: Int
+): List<ScenarioPlacement> {
+    val occupied = Array(rows) { BooleanArray(columns) }
+    val placements = mutableListOf<ScenarioPlacement>()
+
+    buttons.forEach { button ->
+        val rowSpan = button.size.rowSpan.coerceAtMost(rows)
+        val columnSpan = button.size.columnSpan.coerceAtMost(columns)
+        var placed = false
+
+        for (row in 0 until rows) {
+            for (column in 0 until columns) {
+                if (canPlaceTile(occupied, row, column, rowSpan, columnSpan)) {
+                    for (y in row until row + rowSpan) {
+                        for (x in column until column + columnSpan) {
+                            occupied[y][x] = true
+                        }
+                    }
+                    placements += ScenarioPlacement(button = button, row = row, column = column)
+                    placed = true
+                    break
+                }
+            }
+            if (placed) break
+        }
+    }
+
+    return placements
+}
+
+private fun canPlaceTile(
+    occupied: Array<BooleanArray>,
+    row: Int,
+    column: Int,
+    rowSpan: Int,
+    columnSpan: Int
+): Boolean {
+    val rowLimit = occupied.size
+    val columnLimit = occupied.firstOrNull()?.size ?: 0
+    if (row + rowSpan > rowLimit || column + columnSpan > columnLimit) return false
+
+    for (y in row until row + rowSpan) {
+        for (x in column until column + columnSpan) {
+            if (occupied[y][x]) return false
+        }
+    }
+    return true
+}
+
+private fun tileCornerRadius(size: ButtonSize): Dp = when (size) {
+    ButtonSize.ONE_BY_ONE -> 26.dp
+    ButtonSize.ONE_BY_TWO,
+    ButtonSize.TWO_BY_ONE -> 28.dp
+    ButtonSize.TWO_BY_TWO -> 30.dp
+}
+
+@Composable
+private fun ScenarioTileContent(button: ControlButton, accent: Color) {
+    val padding = when (button.size) {
+        ButtonSize.ONE_BY_ONE -> 16.dp
+        ButtonSize.ONE_BY_TWO,
+        ButtonSize.TWO_BY_ONE -> 18.dp
+        ButtonSize.TWO_BY_TWO -> 20.dp
+    }
+
+    when (button.tileStyle) {
+        ControlTileStyle.BASIC -> BasicScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.MEDIA_CONTROL -> MediaScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.SOUND_VOLUME -> VolumeScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.LIGHT_SWITCH -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "ON", offLabel = "OFF")
+        ControlTileStyle.CURTAIN_CONTROL -> TripleActionScenarioTile(
+            button = button,
+            accent = accent,
+            padding = padding,
+            actions = listOf("Open", "Pause", "Close")
+        )
+        ControlTileStyle.DOOR_CONTROL -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "Lock", offLabel = "Open")
+        ControlTileStyle.FAN_CONTROL -> TripleActionScenarioTile(
+            button = button,
+            accent = accent,
+            padding = padding,
+            actions = listOf("1", "2", "3")
+        )
+        ControlTileStyle.LIGHT_DIMMER_VERTICAL -> VerticalDimmerScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.LIGHT_DIMMER_HORIZONTAL -> HorizontalDimmerScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.THERMOSTAT -> ThermostatScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.PTZ_CAMERA -> PtzScenarioTile(button = button, accent = accent, padding = padding)
+    }
+}
+
+@Composable
+private fun BasicScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(2.dp))
+        Box(
             modifier = Modifier
-                .width(gridWidth)
-                .height(gridHeight),
-            verticalArrangement = Arrangement.spacedBy(verticalGap, Alignment.CenterVertically),
+                .fillMaxWidth(0.62f)
+                .aspectRatio(1f)
+                .background(accent.copy(alpha = 0.14f), RoundedCornerShape(24.dp))
+                .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(24.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                iconFromName(button.iconName),
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.fillMaxSize(0.48f)
+            )
+        }
+        Text(
+            text = button.label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun MediaScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.62f) }
+    ScenarioTileScaffold(button, accent, padding, showToggle = false) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+            ) {
+                SmallIconChip(Icons.Default.SkipPrevious, accent)
+                SmallIconChip(Icons.Default.PlayArrow, accent, selected = true)
+                SmallIconChip(Icons.Default.SkipNext, accent)
+            }
+            InteractiveSlider(
+                progress = progress,
+                accent = accent,
+                onProgressChange = { progress = it }
+            )
+        }
+    }
+}
+
+@Composable
+private fun VolumeScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.68f) }
+    ScenarioTileScaffold(button, accent, padding, showToggle = false) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceAround
+        ) {
+            Text("${(progress * 100).roundToInt()}%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            InteractiveSlider(
+                progress = progress,
+                accent = accent,
+                onProgressChange = { progress = it }
+            )
+        }
+    }
+}
+
+@Composable
+private fun BinaryScenarioTile(
+    button: ControlButton,
+    accent: Color,
+    padding: Dp,
+    onLabel: String,
+    offLabel: String
+) {
+    ScenarioTileScaffold(button, accent, padding, showToggle = false) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SmallTextChip(onLabel, accent, selected = button.isActive)
+            SmallTextChip(offLabel, accent, selected = !button.isActive)
+        }
+    }
+}
+
+@Composable
+private fun TripleActionScenarioTile(
+    button: ControlButton,
+    accent: Color,
+    padding: Dp,
+    actions: List<String>
+) {
+    ScenarioTileScaffold(button, accent, padding, showToggle = false) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            actions.forEachIndexed { index, label ->
+                SmallTextChip(label, accent, selected = index == 1 && button.isActive)
+            }
+        }
+    }
+}
+
+@Composable
+private fun VerticalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.74f) }
+    ScenarioTileScaffold(button, accent, padding, showToggle = true) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            repeat(rows) { rowIndex ->
-                val rowButtons = rowsOfButtons.getOrNull(rowIndex).orEmpty()
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(horizontalGap, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowButtons.forEach { button ->
-                        ScenarioControlTile(
-                            button = button,
-                            modifier = Modifier
-                                .width(tileWidth)
-                                .height(tileHeight),
-                            onClick = { onButtonClick(button) }
-                        )
-                    }
-                    repeat(columns - rowButtons.size) {
-                        Spacer(
-                            modifier = Modifier
-                                .width(tileWidth)
-                                .height(tileHeight)
-                        )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                InteractiveSlider(
+                    progress = progress,
+                    accent = accent,
+                    vertical = true,
+                    onProgressChange = { progress = it }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SmallIconChip(Icons.Default.WbSunny, accent, selected = true)
+                SmallIconChip(Icons.Default.Tune, accent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HorizontalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.56f) }
+    ScenarioTileScaffold(button, accent, padding, showToggle = true) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                SmallIconChip(Icons.Default.WbSunny, accent, selected = true)
+                SmallIconChip(Icons.Default.Tune, accent)
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                InteractiveSlider(
+                    progress = progress,
+                    accent = accent,
+                    onProgressChange = { progress = it }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThermostatScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    ScenarioTileScaffold(button, accent, padding, showToggle = true) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SmallTextChip("+", accent)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("23 C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("Room Temp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SmallTextChip("-", accent)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                listOf("Cool", "Heat", "Fan", "Auto").forEachIndexed { index, label ->
+                    Box(modifier = Modifier.weight(1f)) {
+                        SmallTextChip(label, accent, selected = index == 0)
                     }
                 }
             }
@@ -328,9 +618,204 @@ fun ScenarioGridLayout(
     }
 }
 
-private fun fixedTileWidthForFourByTwo(maxWidth: Dp, horizontalGap: Dp): Dp {
-    val totalGap = horizontalGap * 3
-    return (maxWidth - totalGap) / 4
+@Composable
+private fun PtzScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+    ScenarioTileScaffold(button, accent, padding, showToggle = true) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                SmallIconChip(Icons.Default.KeyboardArrowUp, accent, modifier = Modifier.align(Alignment.TopCenter))
+                SmallIconChip(Icons.Default.KeyboardArrowDown, accent, modifier = Modifier.align(Alignment.BottomCenter))
+                SmallIconChip(Icons.Default.KeyboardArrowLeft, accent, modifier = Modifier.align(Alignment.CenterStart))
+                SmallIconChip(Icons.Default.KeyboardArrowRight, accent, modifier = Modifier.align(Alignment.CenterEnd))
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .background(accent.copy(alpha = 0.16f), CircleShape)
+                        .border(1.dp, accent.copy(alpha = 0.45f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.CameraAlt, contentDescription = null, tint = accent)
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+            ) {
+                SmallTextChip("Zoom +", accent, selected = true)
+                SmallTextChip("Zoom -", accent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScenarioTileScaffold(
+    button: ControlButton,
+    accent: Color,
+    padding: Dp,
+    showToggle: Boolean,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(accent.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                    .border(1.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(iconFromName(button.iconName), contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            if (showToggle) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(
+                            if (button.isActive) accent.copy(alpha = 0.2f) else MidnightPanelRaised,
+                            RoundedCornerShape(12.dp)
+                        )
+                        .border(1.dp, accent.copy(alpha = if (button.isActive) 0.55f else 0.2f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.PowerSettingsNew, contentDescription = null, tint = if (button.isActive) accent else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun InteractiveSlider(
+    progress: Float,
+    accent: Color,
+    vertical: Boolean = false,
+    onProgressChange: (Float) -> Unit
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    if (vertical) {
+        Box(
+            modifier = Modifier
+                .width(34.dp)
+                .fillMaxHeight(0.95f)
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { offset ->
+                            val ratio = 1f - (offset.y / size.height.toFloat()).coerceIn(0f, 1f)
+                            onProgressChange(ratio)
+                        }
+                    ) { change, _ ->
+                        change.consume()
+                        val ratio = 1f - (change.position.y / size.height.toFloat()).coerceIn(0f, 1f)
+                        onProgressChange(ratio)
+                    }
+                }
+                .background(MidnightPanelRaised, RoundedCornerShape(999.dp))
+                .border(1.dp, MidnightStroke, RoundedCornerShape(999.dp))
+                .padding(5.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(clamped)
+                    .background(accent.copy(alpha = 0.92f), RoundedCornerShape(999.dp))
+            )
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(18.dp)
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { offset ->
+                            val ratio = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            onProgressChange(ratio)
+                        }
+                    ) { change, _ ->
+                        change.consume()
+                        val ratio = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                        onProgressChange(ratio)
+                    }
+                }
+                .background(MidnightPanelRaised, RoundedCornerShape(999.dp))
+                .border(1.dp, MidnightStroke, RoundedCornerShape(999.dp))
+                .padding(4.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(clamped)
+                    .fillMaxHeight()
+                    .background(accent.copy(alpha = 0.92f), RoundedCornerShape(999.dp))
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmallIconChip(
+    icon: ImageVector,
+    accent: Color,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .background(
+                if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
+                RoundedCornerShape(14.dp)
+            )
+            .border(1.dp, if (selected) accent.copy(alpha = 0.55f) else MidnightStroke, RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = if (selected) accent else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun SmallTextChip(
+    label: String,
+    accent: Color,
+    selected: Boolean = false
+) {
+    Box(
+        modifier = Modifier
+            .height(40.dp)
+            .background(
+                if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
+                RoundedCornerShape(14.dp)
+            )
+            .border(1.dp, if (selected) accent.copy(alpha = 0.55f) else MidnightStroke, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) accent else MaterialTheme.colorScheme.onSurface
+        )
+    }
 }
 
 @Composable
@@ -748,7 +1233,7 @@ fun SelectionChipRow(
 }
 
 fun iconFromName(name: String): ImageVector = when (name) {
-    "PlayArrow" -> Icons.Default.FlashOn
+    "PlayArrow" -> Icons.Default.PlayArrow
     "PowerSettingsNew" -> Icons.Default.PowerSettingsNew
     "Videocam" -> Icons.Default.Videocam
     "DesktopWindows" -> Icons.Default.DesktopWindows
@@ -757,10 +1242,14 @@ fun iconFromName(name: String): ImageVector = when (name) {
     "VolumeOff" -> Icons.Default.VolumeOff
     "Lightbulb" -> Icons.Default.Lightbulb
     "Blinds" -> Icons.Default.Blinds
-    "CameraAlt" -> Icons.Default.Videocam
+    "CameraAlt" -> Icons.Default.CameraAlt
     "AcUnit" -> Icons.Default.AcUnit
     "Slideshow" -> Icons.Default.Slideshow
     "Cast" -> Icons.Default.CastConnected
+    "Media" -> Icons.Default.CastConnected
+    "Door" -> Icons.Default.Lock
+    "Fan" -> Icons.Default.AcUnit
+    "Lock" -> Icons.Default.Lock
     "MicOff" -> Icons.Default.MicOff
     "Info" -> Icons.Default.Info
     else -> Icons.Default.Campaign

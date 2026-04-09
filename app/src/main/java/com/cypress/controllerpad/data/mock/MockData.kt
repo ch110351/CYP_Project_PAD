@@ -6,6 +6,7 @@ import com.cypress.controllerpad.domain.model.ButtonBehavior
 import com.cypress.controllerpad.domain.model.ButtonSize
 import com.cypress.controllerpad.domain.model.CommandItem
 import com.cypress.controllerpad.domain.model.ControlButton
+import com.cypress.controllerpad.domain.model.ControlTileStyle
 import com.cypress.controllerpad.domain.model.DeviceInfo
 import com.cypress.controllerpad.domain.model.LanguageOption
 import com.cypress.controllerpad.domain.model.MacroItem
@@ -42,42 +43,171 @@ object MockData {
     val scenarioPages = listOf(
         ScenarioPage(
             id = "page_main",
-            title = "",
-            subtitle = "",
+            title = "Core Controls",
+            subtitle = "Climate, media, and entry",
             layoutType = ScenarioLayoutType.GRID_4X2,
             buttons = listOf(
-                ControlButton("btn_meeting_start", "Meeting Start", "PlayArrow", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Macro("macro_meeting_start")),
-                ControlButton("btn_system_off", "System Off", "PowerSettingsNew", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Macro("macro_system_off")),
-                ControlButton("btn_projector", "Projector", "Videocam", ButtonSize.ONE_BY_ONE, ButtonBehavior.TOGGLE, ActionBinding.Command("cmd_projector_on")),
-                ControlButton("btn_display", "Display", "DesktopWindows", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_display_input")),
-                ControlButton("btn_source_pc", "PC Source", "DesktopWindows", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_source_pc")),
-                ControlButton("btn_source_wireless", "Wireless", "Cast", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_source_wireless")),
-                ControlButton("btn_volume_up", "Volume +", "VolumeUp", ButtonSize.ONE_BY_ONE, ButtonBehavior.REPEAT, ActionBinding.Command("cmd_volume_up")),
-                ControlButton("btn_mute", "Mute", "VolumeOff", ButtonSize.ONE_BY_ONE, ButtonBehavior.TOGGLE, ActionBinding.Command("cmd_mute"))
+                ControlButton(
+                    id = "btn_hvac",
+                    label = "Climate",
+                    iconName = "AcUnit",
+                    tileStyle = ControlTileStyle.THERMOSTAT,
+                    size = ButtonSize.TWO_BY_TWO,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_hvac_cool"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_media",
+                    label = "Media",
+                    iconName = "Media",
+                    tileStyle = ControlTileStyle.MEDIA_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.REPEAT,
+                    actionBinding = ActionBinding.Command("cmd_display_input"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_volume",
+                    label = "Volume",
+                    iconName = "VolumeUp",
+                    tileStyle = ControlTileStyle.SOUND_VOLUME,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.REPEAT,
+                    actionBinding = ActionBinding.Command("cmd_volume_up"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_meeting_start",
+                    label = "Scene",
+                    iconName = "PlayArrow",
+                    tileStyle = ControlTileStyle.BASIC,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Macro("macro_meeting_start"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_door",
+                    label = "Door",
+                    iconName = "Door",
+                    tileStyle = ControlTileStyle.DOOR_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_projector_on")
+                )
             )
         ),
         ScenarioPage(
             id = "page_environment",
-            title = "",
-            subtitle = "",
-            layoutType = ScenarioLayoutType.GRID_3X2,
+            title = "Room Devices",
+            subtitle = "Camera, lighting, and shading",
+            layoutType = ScenarioLayoutType.GRID_4X2,
             buttons = listOf(
-                ControlButton("btn_lights", "Lights", "Lightbulb", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_lights_dim")),
-                ControlButton("btn_curtain", "Curtain", "Blinds", ButtonSize.ONE_BY_ONE, ButtonBehavior.TOGGLE, ActionBinding.Command("cmd_curtain_close")),
-                ControlButton("btn_camera", "Camera", "CameraAlt", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_camera_preset")),
-                ControlButton("btn_hvac", "HVAC", "AcUnit", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_hvac_cool")),
-                ControlButton("btn_presentation", "Present", "Slideshow", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Macro("macro_presentation")),
-                ControlButton("btn_volume_down", "Volume -", "VolumeDown", ButtonSize.ONE_BY_ONE, ButtonBehavior.REPEAT, ActionBinding.Command("cmd_volume_down"))
+                ControlButton(
+                    id = "btn_ptz",
+                    label = "PTZ Camera",
+                    iconName = "CameraAlt",
+                    tileStyle = ControlTileStyle.PTZ_CAMERA,
+                    size = ButtonSize.TWO_BY_TWO,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_camera_preset"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_dimmer_vertical",
+                    label = "Dimmer",
+                    iconName = "Lightbulb",
+                    tileStyle = ControlTileStyle.LIGHT_DIMMER_VERTICAL,
+                    size = ButtonSize.ONE_BY_TWO,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_lights_dim"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_curtain",
+                    label = "Curtain",
+                    iconName = "Blinds",
+                    tileStyle = ControlTileStyle.CURTAIN_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_curtain_close")
+                ),
+                ControlButton(
+                    id = "btn_fan",
+                    label = "Fan",
+                    iconName = "Fan",
+                    tileStyle = ControlTileStyle.FAN_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.REPEAT,
+                    actionBinding = ActionBinding.Command("cmd_volume_down"),
+                    isActive = true
+                )
             )
         ),
         ScenarioPage(
             id = "page_uc",
-            title = "",
-            subtitle = "",
-            layoutType = ScenarioLayoutType.GRID_2X1,
+            title = "Quick Access",
+            subtitle = "Lighting and day-to-day controls",
+            layoutType = ScenarioLayoutType.GRID_4X2,
             buttons = listOf(
-                ControlButton("btn_call_start", "Start Video Call", "Videocam", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Macro("macro_video_call")),
-                ControlButton("btn_call_end", "End Session", "PowerSettingsNew", ButtonSize.ONE_BY_ONE, ButtonBehavior.NORMAL, ActionBinding.Command("cmd_call_end"))
+                ControlButton(
+                    id = "btn_dimmer_horizontal",
+                    label = "Ambient",
+                    iconName = "Lightbulb",
+                    tileStyle = ControlTileStyle.LIGHT_DIMMER_HORIZONTAL,
+                    size = ButtonSize.TWO_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_lights_dim"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_light_switch",
+                    label = "Lights",
+                    iconName = "Lightbulb",
+                    tileStyle = ControlTileStyle.LIGHT_SWITCH,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_lights_dim"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_basic_display",
+                    label = "Display",
+                    iconName = "DesktopWindows",
+                    tileStyle = ControlTileStyle.BASIC,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.NORMAL,
+                    actionBinding = ActionBinding.Command("cmd_display_input")
+                ),
+                ControlButton(
+                    id = "btn_door_lock",
+                    label = "Lock",
+                    iconName = "Lock",
+                    tileStyle = ControlTileStyle.DOOR_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Command("cmd_call_end"),
+                    isActive = true
+                ),
+                ControlButton(
+                    id = "btn_media_mini",
+                    label = "Player",
+                    iconName = "Media",
+                    tileStyle = ControlTileStyle.MEDIA_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.REPEAT,
+                    actionBinding = ActionBinding.Macro("macro_video_call")
+                ),
+                ControlButton(
+                    id = "btn_curtain_quick",
+                    label = "Shades",
+                    iconName = "Blinds",
+                    tileStyle = ControlTileStyle.CURTAIN_CONTROL,
+                    size = ButtonSize.ONE_BY_ONE,
+                    behavior = ButtonBehavior.TOGGLE,
+                    actionBinding = ActionBinding.Macro("macro_presentation")
+                )
             )
         )
     )

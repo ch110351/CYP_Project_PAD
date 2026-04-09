@@ -4,7 +4,23 @@ enum class ButtonSize {
     ONE_BY_ONE,
     ONE_BY_TWO,
     TWO_BY_ONE,
-    TWO_BY_TWO
+    TWO_BY_TWO;
+
+    val columnSpan: Int
+        get() = when (this) {
+            ONE_BY_ONE,
+            ONE_BY_TWO -> 1
+            TWO_BY_ONE,
+            TWO_BY_TWO -> 2
+        }
+
+    val rowSpan: Int
+        get() = when (this) {
+            ONE_BY_ONE,
+            TWO_BY_ONE -> 1
+            ONE_BY_TWO,
+            TWO_BY_TWO -> 2
+        }
 }
 
 enum class ButtonBehavior {
@@ -20,6 +36,20 @@ enum class ScenarioLayoutType {
     GRID_2X1
 }
 
+enum class ControlTileStyle {
+    BASIC,
+    MEDIA_CONTROL,
+    SOUND_VOLUME,
+    LIGHT_SWITCH,
+    CURTAIN_CONTROL,
+    DOOR_CONTROL,
+    FAN_CONTROL,
+    LIGHT_DIMMER_VERTICAL,
+    LIGHT_DIMMER_HORIZONTAL,
+    THERMOSTAT,
+    PTZ_CAMERA
+}
+
 sealed interface ActionBinding {
     data class Command(val commandId: String) : ActionBinding
     data class Macro(val macroId: String) : ActionBinding
@@ -29,6 +59,7 @@ data class ControlButton(
     val id: String,
     val label: String,
     val iconName: String,
+    val tileStyle: ControlTileStyle = ControlTileStyle.BASIC,
     val size: ButtonSize = ButtonSize.ONE_BY_ONE,
     val behavior: ButtonBehavior = ButtonBehavior.NORMAL,
     val actionBinding: ActionBinding,

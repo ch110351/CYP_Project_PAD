@@ -36,6 +36,8 @@ import com.cypress.controllerpad.ui.theme.MidnightStroke
 import com.cypress.controllerpad.util.currentTimeLabel
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -113,14 +115,29 @@ fun HomeScreen(
                                 .background(MidnightPanel, RoundedCornerShape(28.dp))
                                 .padding(horizontal = 24.dp, vertical = 20.dp)
                         ) {
-                        ScenarioGridLayout(
-                            layoutType = page.layoutType,
-                            buttons = page.buttons,
-                            modifier = Modifier.fillMaxSize(),
-                            onButtonClick = { viewModel.triggerButton(it.id) }
-                        )
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                Text(
+                                    text = page.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                if (page.subtitle.isNotBlank()) {
+                                    Text(
+                                        text = page.subtitle,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(18.dp))
+                                ScenarioGridLayout(
+                                    layoutType = page.layoutType,
+                                    buttons = page.buttons,
+                                    modifier = Modifier.fillMaxSize(),
+                                    onButtonClick = { viewModel.triggerButton(it.id) }
+                                )
+                            }
+                        }
                     }
-                }
                 }
 
                 SnackbarHost(
