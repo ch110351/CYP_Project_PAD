@@ -146,7 +146,7 @@ data class SetupUiState(
     val networkName: String = "CYP Demo Room",
     val ipAddress: String = "192.168.50.42",
     val use24HourTime: Boolean = true,
-    val password: String = "1357"
+    val password: String = "0000"
 )
 
 class SetupViewModel(private val repository: DemoRepository) : ViewModel() {
@@ -185,12 +185,59 @@ class SetupViewModel(private val repository: DemoRepository) : ViewModel() {
 
 data class SettingsUiState(
     val settings: AppSettings = AppSettings(),
-    val network: NetworkUiModel = NetworkUiModel("", "", "", "", "", false)
+    val network: NetworkUiModel = NetworkUiModel("", "", "", "", "", false),
+    val form: SettingsFormState = SettingsFormState()
 )
 
+data class SettingsFormState(
+    val ethernetMode: EthernetMode = EthernetMode.DHCP,
+    val ethernetIp: String = "192.168.50.42",
+    val subnetMask: String = "255.255.255.0",
+    val gateway: String = "192.168.50.1",
+    val dns: String = "8.8.8.8",
+    val wifiEnabled: Boolean = true,
+    val wifiSsids: List<String> = listOf("CYP Demo Room", "MeetingRoom-5G", "Guest Wi-Fi"),
+    val selectedSsid: String = "CYP Demo Room",
+    val wifiPassword: String = "",
+    val networkType: NetworkType = NetworkType.ETHERNET,
+    val autoTime: Boolean = true,
+    val manualDate: String = "2026-04-09",
+    val manualTime: String = "15:30",
+    val use24Hour: Boolean = true,
+    val timezone: String = "Asia/Taipei",
+    val brightness: Float = 0.68f,
+    val standbyTimeout: String = "2 min",
+    val screenSaverTimeout: String = "10 min",
+    val screenSaverType: String = "Clock",
+    val displayTheme: String = "Dark",
+    val passwordEnabled: Boolean = true,
+    val newPassword: String = "",
+    val changePassword: String = "",
+    val language: LanguageOption = LanguageOption.ENGLISH,
+    val idleToStandby: String = "5 min",
+    val lockOnWake: Boolean = true,
+    val firmwareVersion: String = "Demo-0.2.0"
+)
+
+enum class EthernetMode { DHCP, STATIC }
+enum class NetworkType { ETHERNET, WIFI }
+
 class SettingsViewModel(private val repository: DemoRepository) : ViewModel() {
-    val uiState: StateFlow<SettingsUiState> = combine(repository.settings, repository.network) { settings, network ->
-        SettingsUiState(settings, network)
+    private val localForm = MutableStateFlow(SettingsFormState())
+
+    val uiState: StateFlow<SettingsUiState> = combine(repository.settings, repository.network, localForm) { settings, network, form ->
+        SettingsUiState(
+            settings = settings,
+            network = network,
+            form = form.copy(
+                ethernetIp = if (form.ethernetMode == EthernetMode.DHCP) network.ipAddress else form.ethernetIp,
+                gateway = network.gateway,
+                selectedSsid = network.ssid.ifBlank { form.selectedSsid },
+                use24Hour = settings.use24HourTime,
+                passwordEnabled = settings.isLocked,
+                language = settings.language
+            )
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun setTheme(theme: ThemeOption) = repository.setTheme(theme)
@@ -201,6 +248,62 @@ class SettingsViewModel(private val repository: DemoRepository) : ViewModel() {
     fun getDeviceInfo() = repository.getDeviceInfo()
     fun getThemes() = repository.getThemes()
     fun getLanguages() = repository.getLanguages()
+
+    fun setEthernetMode(mode: EthernetMode) = localForm.update { it.copy(ethernetMode = mode) }
+    fun setEthernetIp(value: String) = localForm.update { it.copy(ethernetIp = value) }
+    fun setSubnetMask(value: String) = localForm.update { it.copy(subnetMask = value) }
+    fun setGateway(value: String) = localForm.update { it.copy(gateway = value) }
+    fun setDns(value: String) = localForm.update { it.copy(dns = value) }
+    fun setWifiEnabled(value: Boolean) = localForm.update { it.copy(wifiEnabled = value) }
+    fun scanWifi() = localForm.update {
+        it.copy(wifiSsids = listOf("CYP Demo Room", "MeetingRoom-5G", "Guest Wi-Fi", "ControllerPad-Lab"))
+    }
+    fun selectWifiSsid(value: String) = localForm.update { it.copy(selectedSsid = value, networkType = NetworkType.WIFI) }
+    fun setWifiPassword(value: String) = localForm.update { it.copy(wifiPassword = value) }
+    fun setAutoTime(value: Boolean) = localForm.update { it.copy(autoTime = value) }
+    fun setManualDate(value: String) = localForm.update { it.copy(manualDate = value) }
+    fun setManualTime(value: String) = localForm.update { it.copy(manualTime = value) }
+    fun setTimezone(value: String) = localForm.update { it.copy(timezone = value) }
+    fun setBrightness(value: Float) = localForm.update { it.copy(brightness = value) }
+    fun setStandbyTimeout(value: String) = localForm.update { it.copy(standbyTimeout = value) }
+    fun setScreenSaverTimeout(value: String) = localForm.update { it.copy(screenSaverTimeout = value) }
+    fun setScreenSaverType(value: String) = localForm.update { it.copy(screenSaverType = value) }
+    fun setDisplayTheme(value: String) = localForm.update { it.copy(displayTheme = value) }
+    fun setPasswordEnabled(value: Boolean) {
+        repository.setLockEnabled(value)
+        localForm.update { it.copy(passwordEnabled = value) }
+    }
+    fun setNewPassword(value: String) = localForm.update { it.copy(newPassword = value) }
+    fun setChangePassword(value: String) = localForm.update { it.copy(changePassword = value) }
+    fun setAdminLanguage(value: LanguageOption) {
+        repository.setLanguage(value)
+        localForm.update { it.copy(language = value) }
+    }
+    fun setIdleToStandby(value: String) = localForm.update { it.copy(idleToStandby = value) }
+    fun setLockOnWake(value: Boolean) {
+        repository.setLockEnabled(value)
+        localForm.update { it.copy(lockOnWake = value) }
+    }
+
+    fun applyNetworkSettings() {
+        val form = localForm.value
+        val resolvedIp = if (form.ethernetMode == EthernetMode.DHCP) repository.network.value.ipAddress else form.ethernetIp
+        repository.updateNetwork(
+            repository.network.value.copy(
+                ipAddress = resolvedIp,
+                subnetMask = form.subnetMask,
+                gateway = form.gateway,
+                ssid = form.selectedSsid,
+                isConnected = true
+            )
+        )
+    }
+
+    fun refreshMockIp() {
+        localForm.update {
+            it.copy(ethernetIp = "192.168.50.88")
+        }
+    }
 }
 
 data class EditorUiState(

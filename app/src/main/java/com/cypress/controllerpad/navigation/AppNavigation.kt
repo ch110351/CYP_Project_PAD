@@ -13,13 +13,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cypress.controllerpad.data.repository.RepositoryProvider
 import com.cypress.controllerpad.state.AppViewModel
-import com.cypress.controllerpad.state.EditorViewModel
 import com.cypress.controllerpad.state.HomeViewModel
 import com.cypress.controllerpad.state.PasswordViewModel
 import com.cypress.controllerpad.state.RepositoryViewModelFactory
 import com.cypress.controllerpad.state.SettingsViewModel
 import com.cypress.controllerpad.state.SetupViewModel
-import com.cypress.controllerpad.ui.screens.editor.ButtonEditorScreen
 import com.cypress.controllerpad.ui.screens.home.HomeScreen
 import com.cypress.controllerpad.ui.screens.password.PasswordScreen
 import com.cypress.controllerpad.ui.screens.settings.AdminScreen
@@ -91,14 +89,7 @@ fun ControllerPadApp(modifier: Modifier = Modifier) {
         composable(AppDestination.Settings.route) {
             SettingsScreen(
                 viewModel = settingsViewModel,
-                onBack = { navController.popBackStack() },
-                onOpenNetwork = { navController.navigate(AppDestination.Network.route) },
-                onOpenDateTime = { navController.navigate(AppDestination.DateTime.route) },
-                onOpenTheme = { navController.navigate(AppDestination.Theme.route) },
-                onOpenLanguage = { navController.navigate(AppDestination.Language.route) },
-                onOpenAdmin = { navController.navigate(AppDestination.Admin.route) },
-                onOpenDeviceInfo = { navController.navigate(AppDestination.DeviceInfo.route) },
-                onOpenEditor = { navController.navigate(AppDestination.ButtonEditor.route) }
+                onBack = { navController.popBackStack() }
             )
         }
         composable(AppDestination.Network.route) {
@@ -140,10 +131,6 @@ fun ControllerPadApp(modifier: Modifier = Modifier) {
                     )
                 }
             )
-        }
-        composable(AppDestination.ButtonEditor.route) {
-            val editorViewModel: EditorViewModel = viewModel(factory = factory)
-            ButtonEditorScreen(viewModel = editorViewModel, onBack = { navController.popBackStack() })
         }
     }
 }

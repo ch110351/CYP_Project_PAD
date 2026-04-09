@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cypress.controllerpad.domain.model.ButtonBehavior
@@ -431,15 +432,15 @@ fun SettingsMenuItem(
     title: String,
     subtitle: String,
     icon: ImageVector,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     val accent = when (title) {
-        "Function Settings / Button Editor" -> AccentAmber
         "Network" -> AccentBlue
         "Date & Time" -> AccentGreen
-        "Theme" -> AccentAmber
-        "Language" -> AccentBlue
+        "Display" -> AccentAmber
         "Admin" -> AccentRed
+        "Admin / System" -> AccentRed
         else -> MaterialTheme.colorScheme.primary
     }
     Card(
@@ -447,14 +448,14 @@ fun SettingsMenuItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
-            .border(1.dp, MidnightStroke, RoundedCornerShape(22.dp)),
-        colors = CardDefaults.cardColors(containerColor = MidnightPanel),
+            .border(1.dp, if (selected) accent.copy(alpha = 0.7f) else MidnightStroke, RoundedCornerShape(22.dp)),
+        colors = CardDefaults.cardColors(containerColor = if (selected) MidnightPanelRaised else MidnightPanel),
         shape = RoundedCornerShape(22.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(accent.copy(alpha = 0.05f))
+                .background(accent.copy(alpha = if (selected) 0.12f else 0.05f))
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -469,9 +470,21 @@ fun SettingsMenuItem(
             }
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Spacer(Modifier.height(4.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -507,7 +520,9 @@ fun SectionPanel(
             modifier = Modifier.padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SectionHeader(title, supporting)
+            if (title.isNotBlank() || !supporting.isNullOrBlank()) {
+                SectionHeader(title, supporting)
+            }
             content()
         }
     }
