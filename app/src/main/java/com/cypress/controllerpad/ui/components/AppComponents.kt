@@ -76,6 +76,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -253,7 +255,7 @@ fun ScenarioControlTile(
         colors = CardDefaults.cardColors(containerColor = bgColor),
         shape = tileShape
     ) {
-        ScenarioTileContent(button = button, accent = accent)
+        ScenarioTileContent(button = button, accent = accent, onAction = onClick)
     }
 }
 
@@ -376,7 +378,7 @@ private fun tileCornerRadius(size: ButtonSize): Dp = when (size) {
 }
 
 @Composable
-private fun ScenarioTileContent(button: ControlButton, accent: Color) {
+private fun ScenarioTileContent(button: ControlButton, accent: Color, onAction: () -> Unit) {
     val padding = when (button.size) {
         ButtonSize.ONE_BY_ONE -> 16.dp
         ButtonSize.ONE_BY_TWO,
@@ -386,26 +388,28 @@ private fun ScenarioTileContent(button: ControlButton, accent: Color) {
 
     when (button.tileStyle) {
         ControlTileStyle.BASIC -> BasicScenarioTile(button = button, accent = accent, padding = padding)
-        ControlTileStyle.MEDIA_CONTROL -> MediaScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.MEDIA_CONTROL -> MediaScenarioTile(button = button, accent = accent, padding = padding, onAction = onAction)
         ControlTileStyle.SOUND_VOLUME -> VolumeScenarioTile(button = button, accent = accent, padding = padding)
-        ControlTileStyle.LIGHT_SWITCH -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "ON", offLabel = "OFF")
+        ControlTileStyle.LIGHT_SWITCH -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "ON", offLabel = "OFF", onAction = onAction)
         ControlTileStyle.CURTAIN_CONTROL -> TripleActionScenarioTile(
             button = button,
             accent = accent,
             padding = padding,
-            actions = listOf("Open", "Pause", "Close")
+            actions = listOf("Open", "Pause", "Close"),
+            onAction = onAction
         )
-        ControlTileStyle.DOOR_CONTROL -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "Lock", offLabel = "Open")
+        ControlTileStyle.DOOR_CONTROL -> BinaryScenarioTile(button = button, accent = accent, padding = padding, onLabel = "Lock", offLabel = "Open", onAction = onAction)
         ControlTileStyle.FAN_CONTROL -> TripleActionScenarioTile(
             button = button,
             accent = accent,
             padding = padding,
-            actions = listOf("1", "2", "3")
+            actions = listOf("1", "2", "3"),
+            onAction = onAction
         )
-        ControlTileStyle.LIGHT_DIMMER_VERTICAL -> VerticalDimmerScenarioTile(button = button, accent = accent, padding = padding)
-        ControlTileStyle.LIGHT_DIMMER_HORIZONTAL -> HorizontalDimmerScenarioTile(button = button, accent = accent, padding = padding)
-        ControlTileStyle.THERMOSTAT -> ThermostatScenarioTile(button = button, accent = accent, padding = padding)
-        ControlTileStyle.PTZ_CAMERA -> PtzScenarioTile(button = button, accent = accent, padding = padding)
+        ControlTileStyle.LIGHT_DIMMER_VERTICAL -> VerticalDimmerScenarioTile(button = button, accent = accent, padding = padding, onAction = onAction)
+        ControlTileStyle.LIGHT_DIMMER_HORIZONTAL -> HorizontalDimmerScenarioTile(button = button, accent = accent, padding = padding, onAction = onAction)
+        ControlTileStyle.THERMOSTAT -> ThermostatScenarioTile(button = button, accent = accent, padding = padding, onAction = onAction)
+        ControlTileStyle.PTZ_CAMERA -> PtzScenarioTile(button = button, accent = accent, padding = padding, onAction = onAction)
     }
 }
 
@@ -445,8 +449,9 @@ private fun BasicScenarioTile(button: ControlButton, accent: Color, padding: Dp)
 }
 
 @Composable
-private fun MediaScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+private fun MediaScenarioTile(button: ControlButton, accent: Color, padding: Dp, onAction: () -> Unit) {
     var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.62f) }
+    var selectedControl by rememberSaveable(button.id) { mutableStateOf("Play") }
     ScenarioTileScaffold(button, accent, padding, showToggle = false) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -456,9 +461,18 @@ private fun MediaScenarioTile(button: ControlButton, accent: Color, padding: Dp)
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
             ) {
-                SmallIconChip(Icons.Default.SkipPrevious, accent)
-                SmallIconChip(Icons.Default.PlayArrow, accent, selected = true)
-                SmallIconChip(Icons.Default.SkipNext, accent)
+                SmallIconChip(Icons.Default.SkipPrevious, accent, selected = selectedControl == "Previous", onClick = {
+                    selectedControl = "Previous"
+                    onAction()
+                })
+                SmallIconChip(Icons.Default.PlayArrow, accent, selected = selectedControl == "Play", onClick = {
+                    selectedControl = "Play"
+                    onAction()
+                })
+                SmallIconChip(Icons.Default.SkipNext, accent, selected = selectedControl == "Next", onClick = {
+                    selectedControl = "Next"
+                    onAction()
+                })
             }
             InteractiveSlider(
                 progress = progress,
@@ -493,16 +507,24 @@ private fun BinaryScenarioTile(
     accent: Color,
     padding: Dp,
     onLabel: String,
-    offLabel: String
+    offLabel: String,
+    onAction: () -> Unit
 ) {
+    var isOn by rememberSaveable(button.id) { mutableStateOf(button.isActive) }
     ScenarioTileScaffold(button, accent, padding, showToggle = false) {
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SmallTextChip(onLabel, accent, selected = button.isActive)
-            SmallTextChip(offLabel, accent, selected = !button.isActive)
+            SmallTextChip(onLabel, accent, selected = isOn, onClick = {
+                isOn = true
+                onAction()
+            })
+            SmallTextChip(offLabel, accent, selected = !isOn, onClick = {
+                isOn = false
+                onAction()
+            })
         }
     }
 }
@@ -512,24 +534,30 @@ private fun TripleActionScenarioTile(
     button: ControlButton,
     accent: Color,
     padding: Dp,
-    actions: List<String>
+    actions: List<String>,
+    onAction: () -> Unit
 ) {
+    var selectedAction by rememberSaveable(button.id) { mutableStateOf(actions.getOrElse(1) { actions.firstOrNull().orEmpty() }) }
     ScenarioTileScaffold(button, accent, padding, showToggle = false) {
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            actions.forEachIndexed { index, label ->
-                SmallTextChip(label, accent, selected = index == 1 && button.isActive)
+            actions.forEach { label ->
+                SmallTextChip(label, accent, selected = selectedAction == label, onClick = {
+                    selectedAction = label
+                    onAction()
+                })
             }
         }
     }
 }
 
 @Composable
-private fun VerticalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+private fun VerticalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp, onAction: () -> Unit) {
     var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.74f) }
+    var selectedMode by rememberSaveable(button.id) { mutableStateOf("Sun") }
     ScenarioTileScaffold(button, accent, padding, showToggle = true) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -552,16 +580,23 @@ private fun VerticalDimmerScenarioTile(button: ControlButton, accent: Color, pad
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SmallIconChip(Icons.Default.WbSunny, accent, selected = true)
-                SmallIconChip(Icons.Default.Tune, accent)
+                SmallIconChip(Icons.Default.WbSunny, accent, selected = selectedMode == "Sun", onClick = {
+                    selectedMode = "Sun"
+                    onAction()
+                })
+                SmallIconChip(Icons.Default.Tune, accent, selected = selectedMode == "Tune", onClick = {
+                    selectedMode = "Tune"
+                    onAction()
+                })
             }
         }
     }
 }
 
 @Composable
-private fun HorizontalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+private fun HorizontalDimmerScenarioTile(button: ControlButton, accent: Color, padding: Dp, onAction: () -> Unit) {
     var progress by rememberSaveable(button.id) { mutableFloatStateOf(0.56f) }
+    var selectedMode by rememberSaveable(button.id) { mutableStateOf("Sun") }
     ScenarioTileScaffold(button, accent, padding, showToggle = true) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -572,8 +607,14 @@ private fun HorizontalDimmerScenarioTile(button: ControlButton, accent: Color, p
                 modifier = Modifier.fillMaxHeight(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                SmallIconChip(Icons.Default.WbSunny, accent, selected = true)
-                SmallIconChip(Icons.Default.Tune, accent)
+                SmallIconChip(Icons.Default.WbSunny, accent, selected = selectedMode == "Sun", onClick = {
+                    selectedMode = "Sun"
+                    onAction()
+                })
+                SmallIconChip(Icons.Default.Tune, accent, selected = selectedMode == "Tune", onClick = {
+                    selectedMode = "Tune"
+                    onAction()
+                })
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -590,31 +631,69 @@ private fun HorizontalDimmerScenarioTile(button: ControlButton, accent: Color, p
 }
 
 @Composable
-private fun ThermostatScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+private fun ThermostatScenarioTile(button: ControlButton, accent: Color, padding: Dp, onAction: () -> Unit) {
+    var temperature by rememberSaveable(button.id) { mutableIntStateOf(23) }
+    var selectedMode by rememberSaveable(button.id) { mutableStateOf("Cool") }
     ScenarioTileScaffold(button, accent, padding, showToggle = true) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SmallTextChip("+", accent)
+                LargeTextChip(
+                    label = "+",
+                    accent = accent,
+                    selected = true,
+                    modifier = Modifier.size(72.dp),
+                    onClick = {
+                        temperature = (temperature + 1).coerceAtMost(30)
+                        onAction()
+                    }
+                )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("23 C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("$temperature C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text(localizeKnownText("Room Temp"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                SmallTextChip("-", accent)
+                LargeTextChip(
+                    label = "-",
+                    accent = accent,
+                    modifier = Modifier.size(72.dp),
+                    onClick = {
+                        temperature = (temperature - 1).coerceAtLeast(16)
+                        onAction()
+                    }
+                )
             }
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                listOf("Cool", "Heat", "Fan", "Auto").forEachIndexed { index, label ->
-                    Box(modifier = Modifier.weight(1f)) {
-                        SmallTextChip(label, accent, selected = index == 0)
+                listOf(
+                    listOf("Cool", "Heat"),
+                    listOf("Fan", "Auto")
+                ).forEach { labels ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+                    ) {
+                        labels.forEach { label ->
+                            LargeTextChip(
+                                label = label,
+                                accent = accent,
+                                selected = selectedMode == label,
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    selectedMode = label
+                                    onAction()
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -623,38 +702,97 @@ private fun ThermostatScenarioTile(button: ControlButton, accent: Color, padding
 }
 
 @Composable
-private fun PtzScenarioTile(button: ControlButton, accent: Color, padding: Dp) {
+private fun PtzScenarioTile(button: ControlButton, accent: Color, padding: Dp, onAction: () -> Unit) {
+    var selectedDirection by rememberSaveable(button.id) { mutableStateOf("Up") }
+    var selectedZoom by rememberSaveable(button.id) { mutableStateOf("Zoom +") }
     ScenarioTileScaffold(button, accent, padding, showToggle = true) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                SmallIconChip(Icons.Default.KeyboardArrowUp, accent, modifier = Modifier.align(Alignment.TopCenter))
-                SmallIconChip(Icons.Default.KeyboardArrowDown, accent, modifier = Modifier.align(Alignment.BottomCenter))
-                SmallIconChip(Icons.Default.KeyboardArrowLeft, accent, modifier = Modifier.align(Alignment.CenterStart))
-                SmallIconChip(Icons.Default.KeyboardArrowRight, accent, modifier = Modifier.align(Alignment.CenterEnd))
+                LargeIconChip(
+                    icon = Icons.Default.KeyboardArrowUp,
+                    accent = accent,
+                    selected = selectedDirection == "Up",
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = 2.dp),
+                    onClick = {
+                        selectedDirection = "Up"
+                        onAction()
+                    }
+                )
+                LargeIconChip(
+                    icon = Icons.Default.KeyboardArrowDown,
+                    accent = accent,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = (-2).dp),
+                    selected = selectedDirection == "Down",
+                    onClick = {
+                        selectedDirection = "Down"
+                        onAction()
+                    }
+                )
+                LargeIconChip(
+                    icon = Icons.Default.KeyboardArrowLeft,
+                    accent = accent,
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .offset(x = 8.dp),
+                    selected = selectedDirection == "Left",
+                    onClick = {
+                        selectedDirection = "Left"
+                        onAction()
+                    }
+                )
+                LargeIconChip(
+                    icon = Icons.Default.KeyboardArrowRight,
+                    accent = accent,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .offset(x = (-8).dp),
+                    selected = selectedDirection == "Right",
+                    onClick = {
+                        selectedDirection = "Right"
+                        onAction()
+                    }
+                )
                 Box(
                     modifier = Modifier
-                        .size(54.dp)
+                        .size(72.dp)
                         .background(accent.copy(alpha = 0.16f), CircleShape)
                         .border(1.dp, accent.copy(alpha = 0.45f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = null, tint = accent)
+                    Icon(
+                        Icons.Default.CameraAlt,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(30.dp)
+                    )
                 }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)
             ) {
-                SmallTextChip("Zoom +", accent, selected = true)
-                SmallTextChip("Zoom -", accent)
+                LargeTextChip("Zoom +", accent, selected = selectedZoom == "Zoom +", modifier = Modifier.weight(1f), onClick = {
+                    selectedZoom = "Zoom +"
+                    onAction()
+                })
+                LargeTextChip("Zoom -", accent, selected = selectedZoom == "Zoom -", modifier = Modifier.weight(1f), onClick = {
+                    selectedZoom = "Zoom -"
+                    onAction()
+                })
             }
         }
     }
@@ -781,11 +919,13 @@ private fun SmallIconChip(
     icon: ImageVector,
     accent: Color,
     selected: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier
             .size(40.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(
                 if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
                 RoundedCornerShape(14.dp)
@@ -801,11 +941,13 @@ private fun SmallIconChip(
 private fun SmallTextChip(
     label: String,
     accent: Color,
-    selected: Boolean = false
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
             .height(40.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(
                 if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
                 RoundedCornerShape(14.dp)
@@ -818,6 +960,64 @@ private fun SmallTextChip(
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = if (selected) accent else MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
+private fun LargeIconChip(
+    icon: ImageVector,
+    accent: Color,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    Box(
+        modifier = modifier
+            .size(68.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .background(
+                if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
+                RoundedCornerShape(20.dp)
+            )
+            .border(1.dp, if (selected) accent.copy(alpha = 0.55f) else MidnightStroke, RoundedCornerShape(20.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (selected) accent else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(34.dp)
+        )
+    }
+}
+
+@Composable
+private fun LargeTextChip(
+    label: String,
+    accent: Color,
+    selected: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    Box(
+        modifier = modifier
+            .height(64.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .background(
+                if (selected) accent.copy(alpha = 0.18f) else MidnightPanelRaised,
+                RoundedCornerShape(20.dp)
+            )
+            .border(1.dp, if (selected) accent.copy(alpha = 0.55f) else MidnightStroke, RoundedCornerShape(20.dp))
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) accent else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
         )
     }
 }
