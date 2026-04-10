@@ -14,6 +14,7 @@ import com.cypress.controllerpad.data.repository.RepositoryProvider
 import com.cypress.controllerpad.navigation.ControllerPadApp
 import com.cypress.controllerpad.state.AppViewModel
 import com.cypress.controllerpad.state.RepositoryViewModelFactory
+import com.cypress.controllerpad.ui.i18n.ProvideAppLanguage
 import com.cypress.controllerpad.ui.theme.ControllerPadTheme
 
 class MainActivity : ComponentActivity() {
@@ -26,8 +27,10 @@ class MainActivity : ComponentActivity() {
             val settings by appViewModel.settings.collectAsState()
 
             ControllerPadTheme(themeOption = settings.theme) {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    ControllerPadApp(modifier = Modifier.fillMaxSize())
+                ProvideAppLanguage(language = settings.language) {
+                    Surface(modifier = Modifier.fillMaxSize()) {
+                        ControllerPadApp(modifier = Modifier.fillMaxSize())
+                    }
                 }
             }
         }

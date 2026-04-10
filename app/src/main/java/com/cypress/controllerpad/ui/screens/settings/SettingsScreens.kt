@@ -1,6 +1,8 @@
 package com.cypress.controllerpad.ui.screens.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,21 +14,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SignalWifi0Bar
+import androidx.compose.material.icons.filled.SignalWifi4Bar
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
@@ -44,17 +58,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.cypress.controllerpad.domain.model.LanguageOption
 import com.cypress.controllerpad.state.EthernetMode
 import com.cypress.controllerpad.state.NetworkType
 import com.cypress.controllerpad.state.SettingsViewModel
+import com.cypress.controllerpad.state.WifiNetworkOption
 import com.cypress.controllerpad.ui.components.InfoCard
 import com.cypress.controllerpad.ui.components.PanelTopBar
 import com.cypress.controllerpad.ui.components.SectionPanel
 import com.cypress.controllerpad.ui.components.SelectionChipRow
 import com.cypress.controllerpad.ui.components.SettingsMenuItem
+import com.cypress.controllerpad.ui.i18n.localizeKnownText
+import com.cypress.controllerpad.ui.i18n.tr
+import com.cypress.controllerpad.ui.theme.MidnightPanel
+import com.cypress.controllerpad.ui.theme.MidnightPanelRaised
+import com.cypress.controllerpad.ui.theme.MidnightStroke
 import com.cypress.controllerpad.ui.theme.MidnightBackground
 import com.cypress.controllerpad.util.currentDateLabel
 import com.cypress.controllerpad.util.currentTimeLabel
@@ -85,7 +108,7 @@ fun SettingsScreen(
             .background(MidnightBackground)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            PanelTopBar(title = "Settings", subtitle = "System configuration", onBack = onBack)
+            PanelTopBar(title = tr("Settings", "設定"), subtitle = tr("System configuration", "系統設定"), onBack = onBack)
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -106,7 +129,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         SettingsMenuItem(
-                            title = "Device Information",
+                            title = tr("Device Information", "裝置資訊"),
                             subtitle = viewModel.getDeviceInfo().modelName,
                             icon = Icons.Default.Info,
                             selected = selectedTab == SettingsContentTab.INFORMATION
@@ -114,7 +137,7 @@ fun SettingsScreen(
                             selectedTab = SettingsContentTab.INFORMATION
                         }
                         SettingsMenuItem(
-                            title = "Network",
+                            title = tr("Network", "網路"),
                             subtitle = uiState.network.ipAddress,
                             icon = Icons.Default.NetworkCheck,
                             selected = selectedTab == SettingsContentTab.NETWORK
@@ -122,7 +145,7 @@ fun SettingsScreen(
                             selectedTab = SettingsContentTab.NETWORK
                         }
                         SettingsMenuItem(
-                            title = "Date & Time",
+                            title = tr("Date & Time", "日期與時間"),
                             subtitle = currentDateLabel(),
                             icon = Icons.Default.Schedule,
                             selected = selectedTab == SettingsContentTab.DATE_TIME
@@ -130,7 +153,7 @@ fun SettingsScreen(
                             selectedTab = SettingsContentTab.DATE_TIME
                         }
                         SettingsMenuItem(
-                            title = "Display",
+                            title = tr("Display", "顯示"),
                             subtitle = "${(uiState.form.brightness * 100).toInt()}% Brightness",
                             icon = Icons.Default.Monitor,
                             selected = selectedTab == SettingsContentTab.DISPLAY
@@ -138,8 +161,8 @@ fun SettingsScreen(
                             selectedTab = SettingsContentTab.DISPLAY
                         }
                         SettingsMenuItem(
-                            title = "Administractor",
-                            subtitle = if (uiState.form.passwordEnabled) "Maintenance enabled" else "Maintenance open",
+                            title = tr("Administractor", "管理者"),
+                            subtitle = if (uiState.form.passwordEnabled) tr("Maintenance enabled", "已啟用維護保護") else tr("Maintenance open", "未鎖定維護"),
                             icon = Icons.Default.Lock,
                             selected = selectedTab == SettingsContentTab.ADMIN_SYSTEM
                         ) {
@@ -260,6 +283,8 @@ private fun NetworkContent(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val form = uiState.form
+    var selectedWifi by remember { mutableStateOf<WifiNetworkOption?>(null) }
+    var wifiPasswordDraft by rememberSaveable { mutableStateOf("") }
 
     SettingsSectionCard("Status") {
         SettingsValueRow("Current IP", if (form.ethernetMode == EthernetMode.DHCP) uiState.network.ipAddress else form.ethernetIp)
@@ -268,8 +293,11 @@ private fun NetworkContent(
     }
 
     SettingsSectionCard("Ethernet") {
-        SelectionChipRow(
-            options = EthernetMode.entries.map { it.name },
+        ToggleOptionRow(
+            options = listOf(
+                EthernetMode.DHCP.name to "DHCP",
+                EthernetMode.STATIC.name to "Static"
+            ),
             selected = form.ethernetMode.name,
             onSelected = { viewModel.setEthernetMode(EthernetMode.valueOf(it)) }
         )
@@ -284,24 +312,54 @@ private fun NetworkContent(
     SettingsSectionCard("Wi-Fi") {
         SettingsSwitchRow("Enable Wi-Fi", form.wifiEnabled, viewModel::setWifiEnabled)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = {
+            OutlinedButton(
+                onClick = {
                 viewModel.scanWifi()
-                showMessage("Mock Wi-Fi scan complete")
-            }) {
-                Text("Scan")
+            },
+                enabled = !form.wifiScanning
+            ) {
+                if (form.wifiScanning) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("Scanning...")
+                } else {
+                    Text("Scan")
+                }
             }
         }
-        SelectionChipRow(
-            options = form.wifiSsids,
-            selected = form.selectedSsid,
-            onSelected = viewModel::selectWifiSsid
-        )
-        SettingsTextFieldRow("Selected SSID", form.selectedSsid, viewModel::selectWifiSsid)
-        OutlinedTextField(
-            value = form.wifiPassword,
-            onValueChange = viewModel::setWifiPassword,
-            label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth()
+        if (form.wifiNetworks.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                form.wifiNetworks.forEach { network ->
+                    WifiNetworkRow(
+                        network = network,
+                        isConnected = form.networkType == NetworkType.WIFI && form.selectedSsid == network.ssid,
+                        isSelected = form.selectedSsid == network.ssid,
+                        onClick = {
+                            selectedWifi = network
+                            wifiPasswordDraft = if (form.selectedSsid == network.ssid) form.wifiPassword else ""
+                        }
+                    )
+                }
+            }
+        }
+        SettingsValueRow("Selected SSID", form.selectedSsid.ifBlank { "Not connected" })
+    }
+
+    selectedWifi?.let { wifi ->
+        WifiPasswordDialog(
+            network = wifi,
+            password = wifiPasswordDraft,
+            onPasswordChange = { wifiPasswordDraft = it },
+            onDismiss = { selectedWifi = null },
+            onConfirm = {
+                viewModel.selectWifiSsid(wifi.ssid)
+                viewModel.setWifiPassword(wifiPasswordDraft)
+                selectedWifi = null
+                showMessage("Connected to ${wifi.ssid} (mock)")
+            }
         )
     }
 }
@@ -401,7 +459,7 @@ private fun AdminSystemContent(
 
     SettingsSectionCard("Language") {
         SelectionChipRow(
-            options = LanguageOption.entries.map { it.name },
+            options = listOf(LanguageOption.ENGLISH.name, LanguageOption.TRADITIONAL_CHINESE.name),
             selected = form.language.name,
             onSelected = { viewModel.setAdminLanguage(LanguageOption.valueOf(it)) }
         )
@@ -473,7 +531,7 @@ fun DeviceInfoScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {}
 fun AdminScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {}
 
 @Composable
-private fun SettingsSectionCard(
+fun SettingsSectionCard(
     title: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -485,38 +543,38 @@ private fun SettingsSectionCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(localizeKnownText(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
         }
     }
 }
 
 @Composable
-private fun SettingsValueRow(label: String, value: String) {
+fun SettingsValueRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontWeight = FontWeight.SemiBold)
-        Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(localizeKnownText(label), fontWeight = FontWeight.SemiBold)
+        Text(localizeKnownText(value), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun SettingsSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun SettingsSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontWeight = FontWeight.SemiBold)
+        Text(localizeKnownText(label), fontWeight = FontWeight.SemiBold)
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
 @Composable
-private fun SettingsTextFieldRow(
+fun SettingsTextFieldRow(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -525,7 +583,7 @@ private fun SettingsTextFieldRow(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(localizeKnownText(label)) },
         enabled = enabled,
         modifier = Modifier.fillMaxWidth()
     )
@@ -549,6 +607,161 @@ private fun SingleLineSelectionChipRow(
             ) {
                 Text(option, maxLines = 1)
             }
+        }
+    }
+}
+
+@Composable
+fun ToggleOptionRow(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelected: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        options.forEach { (value, label) ->
+            OutlinedButton(
+                onClick = { onSelected(value) },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (value == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                    else MidnightPanel
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    width = 1.dp,
+                    color = if (value == selected) MaterialTheme.colorScheme.primary else MidnightStroke
+                ),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(localizeKnownText(label))
+            }
+        }
+    }
+}
+
+@Composable
+fun WifiNetworkRow(
+    network: WifiNetworkOption,
+    isConnected: Boolean,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MidnightPanelRaised,
+                RoundedCornerShape(16.dp)
+            )
+            .border(
+                1.dp,
+                if (isSelected) MaterialTheme.colorScheme.primary else MidnightStroke,
+                RoundedCornerShape(16.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        WifiStrengthIndicator(strength = network.strength)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(network.ssid, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = if (isConnected) tr("Connected", "已連線") else "${tr("Signal", "訊號")} ${network.strength}/4",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (isConnected) {
+            Text(
+                text = tr("Connected", "已連線"),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Icon(
+            imageVector = if (network.secured) Icons.Default.Lock else Icons.Default.LockOpen,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+fun WifiPasswordDialog(
+    network: WifiNetworkOption,
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    var passwordVisible by rememberSaveable(network.ssid) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Connect Wi-Fi", "連線 Wi‑Fi")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("SSID: ${network.ssid}")
+                if (network.secured) {
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = onPasswordChange,
+                        label = { Text(tr("Password", "密碼")) },
+                        modifier = Modifier.fillMaxWidth(),
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = if (passwordVisible) tr("Hide password", "隱藏密碼") else tr("Show password", "顯示密碼")
+                                )
+                            }
+                        },
+                        colors = OutlinedTextFieldDefaults.colors()
+                    )
+                } else {
+                    Text(tr("This network does not require a password.", "此網路不需要密碼。"))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = !network.secured || password.isNotBlank()
+            ) {
+                Text(tr("Connect", "連線"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("Cancel", "取消"))
+            }
+        },
+        tonalElevation = 0.dp,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(20.dp),
+    )
+}
+
+@Composable
+private fun WifiStrengthIndicator(strength: Int) {
+    val clamped = strength.coerceIn(0, 4)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        repeat(4) { index ->
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height((8 + index * 4).dp)
+                    .background(
+                        if (index < clamped) MaterialTheme.colorScheme.primary else MidnightStroke,
+                        RoundedCornerShape(999.dp)
+                    )
+            )
         }
     }
 }

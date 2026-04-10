@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.cypress.controllerpad.state.PasswordViewModel
 import com.cypress.controllerpad.ui.components.PanelTopBar
 import com.cypress.controllerpad.ui.components.PasswordKeypad
+import com.cypress.controllerpad.ui.i18n.localizeKnownText
+import com.cypress.controllerpad.ui.i18n.tr
 
 @Composable
 fun PasswordScreen(
@@ -34,8 +36,8 @@ fun PasswordScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         PanelTopBar(
-            title = "Password Required",
-            subtitle = "Enter local demo password to continue",
+            title = tr("Password Required", "需要密碼"),
+            subtitle = tr("Enter local demo password to continue", "請輸入本機示範密碼以繼續"),
             onBack = onBack
         )
         Column(
@@ -45,15 +47,15 @@ fun PasswordScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Access Control", style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Access Control", "存取控制"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Input: ${"*".repeat(uiState.input.length)}",
+                "${tr("Input", "輸入")}: ${"*".repeat(uiState.input.length)}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
             if (uiState.error != null) {
-                Text(uiState.error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 16.dp))
+                Text(localizeKnownText(uiState.error!!), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 16.dp))
             }
             Column(modifier = Modifier.fillMaxWidth(0.48f)) {
                 PasswordKeypad(

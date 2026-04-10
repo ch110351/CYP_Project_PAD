@@ -10,7 +10,6 @@ import com.cypress.controllerpad.domain.model.ButtonSize
 import com.cypress.controllerpad.domain.model.EditorDraft
 import com.cypress.controllerpad.domain.model.LanguageOption
 import com.cypress.controllerpad.domain.model.NetworkUiModel
-import com.cypress.controllerpad.domain.model.OrientationOption
 import com.cypress.controllerpad.domain.model.ScenarioPage
 import com.cypress.controllerpad.domain.model.ThemeOption
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val appSettings: AppSettings = AppSettings(),
@@ -35,7 +36,6 @@ class AppViewModel(private val repository: DemoRepository) : ViewModel() {
 
     fun setTheme(theme: ThemeOption) = repository.setTheme(theme)
     fun setLanguage(language: LanguageOption) = repository.setLanguage(language)
-    fun setOrientation(option: OrientationOption) = repository.setOrientation(option)
     fun setUse24HourTime(value: Boolean) = repository.setUse24HourTime(value)
     fun setPassword(password: String) = repository.setPassword(password)
     fun setLockEnabled(enabled: Boolean) = repository.setLockEnabled(enabled)
@@ -142,10 +142,7 @@ class PasswordViewModel(private val repository: DemoRepository) : ViewModel() {
 data class SetupUiState(
     val currentStep: Int = 0,
     val selectedLanguage: LanguageOption = LanguageOption.ENGLISH,
-    val selectedOrientation: OrientationOption = OrientationOption.LANDSCAPE,
-    val networkName: String = "CYP Demo Room",
-    val ipAddress: String = "192.168.50.42",
-    val use24HourTime: Boolean = true,
+    val form: SettingsFormState = SettingsFormState(),
     val password: String = "0000"
 )
 
@@ -154,30 +151,70 @@ class SetupViewModel(private val repository: DemoRepository) : ViewModel() {
     val uiState: StateFlow<SetupUiState> = _uiState
 
     fun nextStep() {
-        _uiState.update { it.copy(currentStep = (it.currentStep + 1).coerceAtMost(5)) }
+        _uiState.update { it.copy(currentStep = (it.currentStep + 1).coerceAtMost(4)) }
     }
 
     fun previousStep() {
         _uiState.update { it.copy(currentStep = (it.currentStep - 1).coerceAtLeast(0)) }
     }
 
-    fun setLanguage(language: LanguageOption) = _uiState.update { it.copy(selectedLanguage = language) }
-    fun setOrientation(option: OrientationOption) = _uiState.update { it.copy(selectedOrientation = option) }
-    fun setNetworkName(value: String) = _uiState.update { it.copy(networkName = value) }
-    fun setIpAddress(value: String) = _uiState.update { it.copy(ipAddress = value) }
-    fun setUse24HourTime(value: Boolean) = _uiState.update { it.copy(use24HourTime = value) }
+    fun setLanguage(language: LanguageOption) {
+        repository.setLanguage(language)
+        _uiState.update { it.copy(selectedLanguage = language) }
+    }
+    fun setEthernetMode(mode: EthernetMode) = _uiState.update { it.copy(form = it.form.copy(ethernetMode = mode)) }
+    fun setEthernetIp(value: String) = _uiState.update { it.copy(form = it.form.copy(ethernetIp = value)) }
+    fun setSubnetMask(value: String) = _uiState.update { it.copy(form = it.form.copy(subnetMask = value)) }
+    fun setGateway(value: String) = _uiState.update { it.copy(form = it.form.copy(gateway = value)) }
+    fun setDns(value: String) = _uiState.update { it.copy(form = it.form.copy(dns = value)) }
+    fun setWifiEnabled(value: Boolean) = _uiState.update { it.copy(form = it.form.copy(wifiEnabled = value)) }
+    fun scanWifi() {
+        _uiState.update { it.copy(form = it.form.copy(wifiScanning = true)) }
+        viewModelScope.launch {
+            delay(1200)
+            _uiState.update {
+                it.copy(
+                    form = it.form.copy(
+                        wifiScanning = false,
+                        wifiNetworks = listOf(
+                            WifiNetworkOption("CYP Demo Room", strength = 4, secured = true),
+                            WifiNetworkOption("MeetingRoom-5G", strength = 3, secured = true),
+                            WifiNetworkOption("Guest Wi-Fi", strength = 2, secured = false),
+                            WifiNetworkOption("ControllerPad-Lab", strength = 4, secured = true),
+                            WifiNetworkOption("Showroom-AP", strength = 1, secured = true)
+                        )
+                    )
+                )
+            }
+        }
+    }
+    fun selectWifiSsid(value: String) = _uiState.update {
+        it.copy(form = it.form.copy(selectedSsid = value, networkType = NetworkType.WIFI))
+    }
+    fun setWifiPassword(value: String) = _uiState.update { it.copy(form = it.form.copy(wifiPassword = value)) }
+    fun setAutoTime(value: Boolean) = _uiState.update { it.copy(form = it.form.copy(autoTime = value)) }
+    fun setManualDate(value: String) = _uiState.update { it.copy(form = it.form.copy(manualDate = value)) }
+    fun setManualTime(value: String) = _uiState.update { it.copy(form = it.form.copy(manualTime = value)) }
+    fun setTimezone(value: String) = _uiState.update { it.copy(form = it.form.copy(timezone = value)) }
+    fun setUse24HourTime(value: Boolean) = _uiState.update { it.copy(form = it.form.copy(use24Hour = value)) }
     fun setPassword(value: String) = _uiState.update { it.copy(password = value) }
+    fun skipPassword() = _uiState.update { it.copy(password = "") }
 
     fun finishSetup() {
-        repository.setLanguage(_uiState.value.selectedLanguage)
-        repository.setOrientation(_uiState.value.selectedOrientation)
-        repository.setUse24HourTime(_uiState.value.use24HourTime)
-        repository.setPassword(_uiState.value.password)
+        val state = _uiState.value
+        val form = state.form
+        repository.setLanguage(state.selectedLanguage)
+        repository.setUse24HourTime(form.use24Hour)
+        repository.setPassword(state.password)
+        repository.setLockEnabled(state.password.isNotBlank())
         repository.completeSetup()
         repository.updateNetwork(
             repository.network.value.copy(
-                ssid = _uiState.value.networkName,
-                ipAddress = _uiState.value.ipAddress
+                ipAddress = if (form.ethernetMode == EthernetMode.DHCP) repository.network.value.ipAddress else form.ethernetIp,
+                subnetMask = form.subnetMask,
+                gateway = form.gateway,
+                ssid = form.selectedSsid,
+                isConnected = form.wifiEnabled || form.networkType == NetworkType.ETHERNET
             )
         )
     }
@@ -196,7 +233,12 @@ data class SettingsFormState(
     val gateway: String = "192.168.50.1",
     val dns: String = "8.8.8.8",
     val wifiEnabled: Boolean = true,
-    val wifiSsids: List<String> = listOf("CYP Demo Room", "MeetingRoom-5G", "Guest Wi-Fi"),
+    val wifiNetworks: List<WifiNetworkOption> = listOf(
+        WifiNetworkOption("CYP Demo Room", strength = 4, secured = true),
+        WifiNetworkOption("MeetingRoom-5G", strength = 3, secured = true),
+        WifiNetworkOption("Guest Wi-Fi", strength = 2, secured = false)
+    ),
+    val wifiScanning: Boolean = false,
     val selectedSsid: String = "CYP Demo Room",
     val wifiPassword: String = "",
     val networkType: NetworkType = NetworkType.ETHERNET,
@@ -217,6 +259,12 @@ data class SettingsFormState(
     val idleToStandby: String = "5 min",
     val lockOnWake: Boolean = true,
     val firmwareVersion: String = "Demo-0.2.0"
+)
+
+data class WifiNetworkOption(
+    val ssid: String,
+    val strength: Int,
+    val secured: Boolean
 )
 
 enum class EthernetMode { DHCP, STATIC }
@@ -255,8 +303,23 @@ class SettingsViewModel(private val repository: DemoRepository) : ViewModel() {
     fun setGateway(value: String) = localForm.update { it.copy(gateway = value) }
     fun setDns(value: String) = localForm.update { it.copy(dns = value) }
     fun setWifiEnabled(value: Boolean) = localForm.update { it.copy(wifiEnabled = value) }
-    fun scanWifi() = localForm.update {
-        it.copy(wifiSsids = listOf("CYP Demo Room", "MeetingRoom-5G", "Guest Wi-Fi", "ControllerPad-Lab"))
+    fun scanWifi() {
+        localForm.update { it.copy(wifiScanning = true) }
+        viewModelScope.launch {
+            delay(1200)
+            localForm.update {
+                it.copy(
+                    wifiScanning = false,
+                    wifiNetworks = listOf(
+                        WifiNetworkOption("CYP Demo Room", strength = 4, secured = true),
+                        WifiNetworkOption("MeetingRoom-5G", strength = 3, secured = true),
+                        WifiNetworkOption("Guest Wi-Fi", strength = 2, secured = false),
+                        WifiNetworkOption("ControllerPad-Lab", strength = 4, secured = true),
+                        WifiNetworkOption("Showroom-AP", strength = 1, secured = true)
+                    )
+                )
+            }
+        }
     }
     fun selectWifiSsid(value: String) = localForm.update { it.copy(selectedSsid = value, networkType = NetworkType.WIFI) }
     fun setWifiPassword(value: String) = localForm.update { it.copy(wifiPassword = value) }

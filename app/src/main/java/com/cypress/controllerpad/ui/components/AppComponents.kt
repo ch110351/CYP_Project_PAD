@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AcUnit
@@ -99,6 +101,8 @@ import com.cypress.controllerpad.ui.theme.AccentAmber
 import com.cypress.controllerpad.ui.theme.AccentBlue
 import com.cypress.controllerpad.ui.theme.AccentGreen
 import com.cypress.controllerpad.ui.theme.AccentRed
+import com.cypress.controllerpad.ui.i18n.localizeKnownText
+import com.cypress.controllerpad.ui.i18n.tr
 import com.cypress.controllerpad.ui.theme.MidnightOverlay
 import com.cypress.controllerpad.ui.theme.MidnightPanel
 import com.cypress.controllerpad.ui.theme.MidnightPanelRaised
@@ -272,8 +276,8 @@ fun ScenarioGridLayout(
         ScenarioLayoutType.GRID_2X2 -> 2
         ScenarioLayoutType.GRID_2X1 -> 1
     }
-    val horizontalGap = 16.dp
-    val verticalGap = 16.dp
+    val horizontalGap = 14.dp
+    val verticalGap = 14.dp
 
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
@@ -431,7 +435,7 @@ private fun BasicScenarioTile(button: ControlButton, accent: Color, padding: Dp)
             )
         }
         Text(
-            text = button.label,
+            text = localizeKnownText(button.label),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -600,7 +604,7 @@ private fun ThermostatScenarioTile(button: ControlButton, accent: Color, padding
                 SmallTextChip("+", accent)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("23 C", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("Room Temp", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(localizeKnownText("Room Temp"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 SmallTextChip("-", accent)
             }
@@ -855,9 +859,9 @@ fun ControlTile(
                 AssistChip(onClick = onClick, label = { Text(buttonBehaviorLabel(button.behavior)) })
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(button.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(localizeKnownText(button.label), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = button.size.name,
+                    text = localizeKnownText(button.size.name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -956,7 +960,7 @@ fun SettingsMenuItem(
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    title,
+                    localizeKnownText(title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -964,7 +968,7 @@ fun SettingsMenuItem(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    subtitle,
+                    localizeKnownText(subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -982,7 +986,7 @@ fun SectionHeader(title: String, supporting: String? = null) {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         if (supporting != null) {
             Spacer(Modifier.height(4.dp))
-            Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(localizeKnownText(supporting), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -1026,7 +1030,7 @@ fun StatPill(
         shape = RoundedCornerShape(18.dp)
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             Text(value, style = MaterialTheme.typography.titleMedium, color = accent, fontWeight = FontWeight.SemiBold)
         }
@@ -1085,14 +1089,14 @@ fun PasswordKeypad(
                             .height(68.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text(item)
+                        Text(localizeKnownText(item))
                     }
                 }
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onBackspace) {
-                Text("Backspace")
+                Text(tr("Backspace", "退格"))
             }
         }
     }
@@ -1156,6 +1160,8 @@ fun SetupStepScaffold(
     onBack: (() -> Unit)?,
     onNext: () -> Unit,
     nextLabel: String = "Next",
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Column(
@@ -1172,7 +1178,12 @@ fun SetupStepScaffold(
             colors = CardDefaults.cardColors(containerColor = MidnightPanel),
             shape = RoundedCornerShape(24.dp)
         ) {
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp)
+            ) {
                 content()
             }
         }
@@ -1180,11 +1191,16 @@ fun SetupStepScaffold(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) {
-                    Text("Back")
+                    Text(tr("Back", "返回"))
+                }
+            }
+            if (secondaryActionLabel != null && onSecondaryAction != null) {
+                OutlinedButton(onClick = onSecondaryAction, modifier = Modifier.weight(1f)) {
+                    Text(localizeKnownText(secondaryActionLabel))
                 }
             }
             OutlinedButton(onClick = onNext, modifier = Modifier.weight(1f)) {
-                Text(nextLabel)
+                Text(localizeKnownText(nextLabel))
             }
         }
     }
@@ -1198,9 +1214,9 @@ fun InfoCard(title: String, lines: List<String>, modifier: Modifier = Modifier) 
         shape = RoundedCornerShape(18.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(localizeKnownText(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             lines.forEach { line ->
-                Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(localizeKnownText(line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -1219,7 +1235,7 @@ fun SelectionChipRow(
                     FilterChip(
                         selected = option == selected,
                         onClick = { onSelected(option) },
-                        label = { Text(option) },
+                        label = { Text(localizeKnownText(option)) },
                         leadingIcon = if (option == selected) {
                             { Icon(Icons.Default.Check, contentDescription = null) }
                         } else {

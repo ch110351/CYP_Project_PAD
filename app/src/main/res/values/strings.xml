@@ -1,3 +1,21 @@
 <resources>
     <string name="app_name">Android Controller Pad</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">System configuration</string>
+    <string name="setup_title">Initial Setup</string>
+    <string name="setup_subtitle">Configure the local demo environment</string>
+    <string name="language_title">Language</string>
+    <string name="network_title">Network</string>
+    <string name="date_time_title">Date &amp; Time</string>
+    <string name="password_title">Password</string>
+    <string name="finish_title">Finish</string>
+    <string name="scan">Scan</string>
+    <string name="scanning">Scanning...</string>
+    <string name="connected">Connected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connect_wifi">Connect Wi-Fi</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="confirm">Confirm</string>
+    <string name="cancel">Cancel</string>
 </resources>

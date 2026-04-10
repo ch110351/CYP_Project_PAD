@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -36,8 +33,7 @@ import com.cypress.controllerpad.ui.theme.MidnightStroke
 import com.cypress.controllerpad.util.currentTimeLabel
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.height
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -113,29 +109,14 @@ fun HomeScreen(
                                 .fillMaxSize()
                                 .border(1.dp, MidnightStroke, RoundedCornerShape(28.dp))
                                 .background(MidnightPanel, RoundedCornerShape(28.dp))
-                                .padding(horizontal = 24.dp, vertical = 20.dp)
+                                .padding(horizontal = 18.dp, vertical = 18.dp)
                         ) {
-                            Column(modifier = Modifier.fillMaxSize()) {
-                                Text(
-                                    text = page.title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                if (page.subtitle.isNotBlank()) {
-                                    Text(
-                                        text = page.subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(18.dp))
-                                ScenarioGridLayout(
-                                    layoutType = page.layoutType,
-                                    buttons = page.buttons,
-                                    modifier = Modifier.fillMaxSize(),
-                                    onButtonClick = { viewModel.triggerButton(it.id) }
-                                )
-                            }
+                            ScenarioGridLayout(
+                                layoutType = page.layoutType,
+                                buttons = page.buttons,
+                                modifier = Modifier.fillMaxSize(),
+                                onButtonClick = { viewModel.triggerButton(it.id) }
+                            )
                         }
                     }
                 }

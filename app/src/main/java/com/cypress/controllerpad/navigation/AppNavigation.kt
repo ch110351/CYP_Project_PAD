@@ -58,7 +58,11 @@ fun ControllerPadApp(modifier: Modifier = Modifier) {
             val homeViewModel: HomeViewModel = viewModel(factory = factory)
             HomeScreen(
                 viewModel = homeViewModel,
-                onOpenSettings = { navController.navigate(AppDestination.Password.create("settings")) },
+                onOpenSettings = {
+                    navController.navigate(
+                        if (settings.isLocked) AppDestination.Password.create("settings") else AppDestination.Settings.route
+                    )
+                },
                 onOpenStandby = { navController.navigate(AppDestination.Standby.route) }
             )
         }
