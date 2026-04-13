@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="settings-screen">
+    <header class="panel-topbar">
+      <div class="panel-topbar__left">
+        <a class="back-button" href="./index.html" aria-label="Back">←</a>
+        <div><h1>Settings</h1><p>System configuration</p></div>
+      </div>
+    </header>
+    <main class="settings-layout">
+      <aside class="settings-sidebar">
+        <a class="menu-item" href="./device-information.html"><span class="menu-icon">I</span><span class="menu-copy"><strong>Device Information</strong><small>CYP Controller Pad 8</small></span></a>
+        <a class="menu-item is-selected" href="./network.html"><span class="menu-icon menu-icon--blue">N</span><span class="menu-copy"><strong>Network</strong><small>192.168.50.42</small></span></a>
+        <a class="menu-item" href="./date-time.html"><span class="menu-icon menu-icon--green">T</span><span class="menu-copy"><strong>Date &amp; Time</strong><small>2026-04-13</small></span></a>
+        <a class="menu-item" href="./display.html"><span class="menu-icon menu-icon--amber">D</span><span class="menu-copy"><strong>Display</strong><small>68% Brightness</small></span></a>
+        <a class="menu-item" href="./admin.html"><span class="menu-icon menu-icon--red">A</span><span class="menu-copy"><strong>Admin</strong><small>Maintenance enabled</small></span></a>
+      </aside>
+      <section class="settings-content">
+        <article class="section-card">
+          <div class="section-title"><h2>Status</h2></div>
+          <div class="info-list">
+            <div class="info-row"><span>Current IP</span><strong>192.168.50.42</strong></div>
+            <div class="info-row"><span>Connection Status</span><strong class="accent-blue">Online</strong></div>
+            <div class="info-row"><span>Network Type</span><strong>Ethernet</strong></div>
+          </div>
+        </article>
+        <article class="section-card">
+          <div class="section-title"><h2>Ethernet</h2></div>
+          <div class="button-row">
+            <button class="outline-button is-selected" type="button">DHCP</button>
+            <button class="outline-button" type="button">Static</button>
+          </div>
+          <div class="field-grid">
+            <label class="field"><span>Subnet Mask</span><input type="text" value="255.255.255.0"></label>
+            <label class="field"><span>Gateway</span><input type="text" value="192.168.50.1"></label>
+            <label class="field"><span>DNS</span><input type="text" value="8.8.8.8"></label>
+          </div>
+        </article>
+        <article class="section-card">
+          <div class="section-title"><h2>Wi-Fi</h2></div>
+          <div class="switch-row"><span>Enable Wi-Fi</span><button class="switch is-on" type="button"><span></span></button></div>
+          <div class="button-row"><button class="outline-button" type="button">Scan</button></div>
+          <div class="wifi-list">
+            <button class="wifi-row is-selected" type="button"><span class="wifi-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wifi-copy"><strong>CYP Demo Room</strong><small>Signal 4/4</small></span><span class="wifi-lock">L</span></button>
+            <button class="wifi-row" type="button"><span class="wifi-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="wifi-copy"><strong>MeetingRoom-5G</strong><small>Signal 3/4</small></span><span class="wifi-lock">L</span></button>
+            <button class="wifi-row" type="button"><span class="wifi-bars"><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="wifi-copy"><strong>Guest Wi-Fi</strong><small>Signal 2/4</small></span><span class="wifi-lock">O</span></button>
+          </div>
+          <div class="info-row selected-row"><span>Selected SSID</span><strong>CYP Demo Room</strong></div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYP Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="settings-screen">
+    <header class="panel-topbar">
+      <div class="panel-topbar__left">
+        <a class="back-button" href="../pad-home/index.html" aria-label="Back">←</a>
+        <div>
+          <h1>Settings</h1>
+          <p>System configuration</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="settings-layout">
+      <aside class="settings-sidebar">
+        <a class="menu-item is-selected" href="./device-information.html">
+          <span class="menu-icon">I</span>
+          <span class="menu-copy"><strong>Device Information</strong><small>CYP Controller Pad 8</small></span>
+        </a>
+        <a class="menu-item" href="./network.html">
+          <span class="menu-icon menu-icon--blue">N</span>
+          <span class="menu-copy"><strong>Network</strong><small>192.168.50.42</small></span>
+        </a>
+        <a class="menu-item" href="./date-time.html">
+          <span class="menu-icon menu-icon--green">T</span>
+          <span class="menu-copy"><strong>Date &amp; Time</strong><small>2026-04-13</small></span>
+        </a>
+        <a class="menu-item" href="./display.html">
+          <span class="menu-icon menu-icon--amber">D</span>
+          <span class="menu-copy"><strong>Display</strong><small>68% Brightness</small></span>
+        </a>
+        <a class="menu-item" href="./admin.html">
+          <span class="menu-icon menu-icon--red">A</span>
+          <span class="menu-copy"><strong>Admin</strong><small>Maintenance enabled</small></span>
+        </a>
+      </aside>
+
+      <section class="settings-content">
+        <article class="section-card">
+          <div class="section-title">
+            <h2>Settings Overview</h2>
+            <p>Static web mocks mapped from the Android Settings screen and its major modules.</p>
+          </div>
+          <div class="overview-grid">
+            <a class="overview-card" href="./device-information.html">
+              <span class="overview-icon">I</span>
+              <h3>Device Information</h3>
+              <p>System overview, read-only status, firmware details, MAC/IP data and QR placeholder.</p>
+            </a>
+            <a class="overview-card" href="./network.html">
+              <span class="overview-icon is-blue">N</span>
+              <h3>Network</h3>
+              <p>Ethernet DHCP or static configuration, Wi-Fi switch, scanning list and selected SSID.</p>
+            </a>
+            <a class="overview-card" href="./date-time.html">
+              <span class="overview-icon is-green">T</span>
+              <h3>Date &amp; Time</h3>
+              <p>Auto time, 24-hour mode, manual date and time fields, plus timezone settings.</p>
+            </a>
+            <a class="overview-card" href="./display.html">
+              <span class="overview-icon is-amber">D</span>
+              <h3>Display</h3>
+              <p>Theme choice, brightness slider, standby behavior and screen saver options.</p>
+            </a>
+            <a class="overview-card" href="./admin.html">
+              <span class="overview-icon is-red">A</span>
+              <h3>Admin</h3>
+              <p>Security, language, reboot or reset, firmware update placeholders and log export.</p>
+            </a>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="settings-screen">
+    <header class="panel-topbar">
+      <div class="panel-topbar__left">
+        <a class="back-button" href="./index.html" aria-label="Back">←</a>
+        <div><h1>Settings</h1><p>System configuration</p></div>
+      </div>
+    </header>
+    <main class="settings-layout">
+      <aside class="settings-sidebar">
+        <a class="menu-item" href="./device-information.html"><span class="menu-icon">I</span><span class="menu-copy"><strong>Device Information</strong><small>CYP Controller Pad 8</small></span></a>
+        <a class="menu-item" href="./network.html"><span class="menu-icon menu-icon--blue">N</span><span class="menu-copy"><strong>Network</strong><small>192.168.50.42</small></span></a>
+        <a class="menu-item" href="./date-time.html"><span class="menu-icon menu-icon--green">T</span><span class="menu-copy"><strong>Date &amp; Time</strong><small>2026-04-13</small></span></a>
+        <a class="menu-item is-selected" href="./display.html"><span class="menu-icon menu-icon--amber">D</span><span class="menu-copy"><strong>Display</strong><small>68% Brightness</small></span></a>
+        <a class="menu-item" href="./admin.html"><span class="menu-icon menu-icon--red">A</span><span class="menu-copy"><strong>Admin</strong><small>Maintenance enabled</small></span></a>
+      </aside>
+      <section class="settings-content">
+        <article class="section-card">
+          <div class="section-title"><h2>Theme</h2></div>
+          <div class="button-row">
+            <button class="outline-button is-selected" type="button">Dark</button>
+            <button class="outline-button" type="button">Light</button>
+          </div>
+        </article>
+        <article class="section-card">
+          <div class="section-title"><h2>Brightness</h2><p>Brightness: 68%</p></div>
+          <div class="slider-shell"><div class="slider-shell__fill w-68"></div><div class="slider-shell__thumb" style="left:68%"></div></div>
+        </article>
+        <article class="section-card">
+          <div class="section-title"><h2>Screen Behavior</h2></div>
+          <div class="button-row wrap">
+            <button class="outline-button" type="button">1 min</button>
+            <button class="outline-button" type="button">5 min</button>
+            <button class="outline-button is-selected" type="button">10 min</button>
+            <button class="outline-button" type="button">Never</button>
+          </div>
+        </article>
+        <article class="section-card">
+          <div class="section-title"><h2>Screen Saver</h2></div>
+          <div class="button-row wrap">
+            <button class="outline-button is-selected" type="button">Clock</button>
+            <button class="outline-button" type="button">Branding</button>
+            <button class="outline-button" type="button">Custom Image</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

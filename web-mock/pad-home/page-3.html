@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYP PAD Home - Quick Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="screen">
+    <header class="top-bar">
+      <div class="brand-chip">CYP</div>
+      <div class="top-actions">
+        <div class="time-label">14:35</div>
+        <a class="settings-button" href="../settings/index.html" aria-label="Open settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7Zm8 3.5-.02-.59 1.64-1.28-1.5-2.6-2 .52a7.85 7.85 0 0 0-1.01-.58l-.3-2.03h-3l-.3 2.03c-.35.14-.69.33-1.01.58l-2-.52-1.5 2.6 1.64 1.28-.02.59.02.59-1.64 1.28 1.5 2.6 2-.52c.32.25.66.44 1.01.58l.3 2.03h3l.3-2.03c.35-.14.69-.33 1.01-.58l2 .52 1.5-2.6-1.64-1.28.02-.59Z"></path></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="home-panel">
+      <section class="scenario-grid" aria-label="Quick access">
+        <article class="tile tile-ambient is-green">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-2 11.7V18h4v-3.3A6 6 0 0 0 12 3Z"></path></svg>
+            </div>
+            <div class="power-toggle is-on"></div>
+          </div>
+          <div class="dimmer-stack horizontal">
+            <div class="dimmer-actions page3-actions">
+              <button class="tiny-icon-chip is-selected" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v2m0 12v2m8-8h-2M6 12H4m13.7 5.7-1.4-1.4M7.7 7.7 6.3 6.3m11.4 0-1.4 1.4M7.7 16.3l-1.4 1.4"></path></svg></button>
+              <button class="tiny-icon-chip" type="button"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14h10M10 10h4"></path></svg></button>
+            </div>
+            <div class="slider-track"><div class="slider-fill w-56"></div></div>
+          </div>
+        </article>
+
+        <article class="tile is-green">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-2 11.7V18h4v-3.3A6 6 0 0 0 12 3Z"></path></svg>
+            </div>
+          </div>
+          <div class="tile-body center-stack">
+            <div class="binary-row">
+              <button class="text-chip is-selected" type="button">ON</button>
+              <button class="text-chip" type="button">OFF</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile tile-display">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v10H4V6Zm6 12h4"></path></svg>
+            </div>
+          </div>
+          <div class="basic-layout">
+            <div class="basic-icon-well">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16v10H4V6Zm6 12h4"></path></svg>
+            </div>
+            <div class="basic-label">Display</div>
+          </div>
+        </article>
+
+        <article class="tile tile-lock is-green">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3m-8 0h6v8H9v-8Z"></path></svg>
+            </div>
+          </div>
+          <div class="tile-body center-stack">
+            <div class="binary-row">
+              <button class="text-chip is-selected" type="button">Lock</button>
+              <button class="text-chip" type="button">Open</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile is-amber">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M8 7v10l8-5-8-5Zm10-2v14"></path></svg>
+            </div>
+          </div>
+          <div class="tile-body center-stack">
+            <div class="compact-stack">
+              <div class="icon-chip-row">
+                <button class="icon-chip" type="button"><svg viewBox="0 0 24 24"><path d="M14 7 8 12l6 5V7Zm2 0v10"></path></svg></button>
+                <button class="icon-chip is-selected" type="button"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5-8-5Z"></path></svg></button>
+                <button class="icon-chip" type="button"><svg viewBox="0 0 24 24"><path d="m10 7 6 5-6 5V7Zm-2 0v10"></path></svg></button>
+              </div>
+              <div class="slider-track"><div class="slider-fill w-62"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile is-green">
+          <div class="tile-head">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24"><path d="M6 4h12M8 4v16m8-16v16M8 12h8"></path></svg>
+            </div>
+          </div>
+          <div class="tile-body center-stack">
+            <div class="curtain-row">
+              <button class="text-chip" type="button">Open</button>
+              <button class="text-chip is-selected" type="button">Pause</button>
+              <button class="text-chip" type="button">Close</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="page-indicator" aria-label="Page indicator">
+      <a href="./index.html" class="page-dot" aria-label="Page 1"></a>
+      <a href="./page-2.html" class="page-dot" aria-label="Page 2"></a>
+      <a href="./page-3.html" class="page-dot is-active" aria-label="Page 3"></a>
+    </footer>
+  </div>
+</body>
+</html>

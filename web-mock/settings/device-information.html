@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Device Information</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="settings-screen">
+    <header class="panel-topbar">
+      <div class="panel-topbar__left">
+        <a class="back-button" href="./index.html" aria-label="Back">←</a>
+        <div><h1>Settings</h1><p>System configuration</p></div>
+      </div>
+    </header>
+    <main class="settings-layout">
+      <aside class="settings-sidebar">
+        <a class="menu-item is-selected" href="./device-information.html"><span class="menu-icon">I</span><span class="menu-copy"><strong>Device Information</strong><small>CYP Controller Pad 8</small></span></a>
+        <a class="menu-item" href="./network.html"><span class="menu-icon menu-icon--blue">N</span><span class="menu-copy"><strong>Network</strong><small>192.168.50.42</small></span></a>
+        <a class="menu-item" href="./date-time.html"><span class="menu-icon menu-icon--green">T</span><span class="menu-copy"><strong>Date &amp; Time</strong><small>2026-04-13</small></span></a>
+        <a class="menu-item" href="./display.html"><span class="menu-icon menu-icon--amber">D</span><span class="menu-copy"><strong>Display</strong><small>68% Brightness</small></span></a>
+        <a class="menu-item" href="./admin.html"><span class="menu-icon menu-icon--red">A</span><span class="menu-copy"><strong>Admin</strong><small>Maintenance enabled</small></span></a>
+      </aside>
+      <section class="settings-content">
+        <article class="section-card">
+          <div class="section-title"><h2>System Overview</h2></div>
+          <div class="info-list">
+            <div class="info-row"><span>Device Name</span><strong>Executive Meeting Room</strong></div>
+            <div class="info-row"><span>Model Name</span><strong>CYP Controller Pad 8</strong></div>
+            <div class="info-row"><span>IP Address</span><strong>192.168.50.42</strong></div>
+            <div class="info-row"><span>MAC Address</span><strong>5C:11:22:7B:88:AF</strong></div>
+            <div class="info-row"><span>Serial Number</span><strong>CYP-PAD-AV-240318</strong></div>
+            <div class="info-row"><span>Firmware Version</span><strong>Demo-0.2.0</strong></div>
+          </div>
+        </article>
+        <div class="split-grid">
+          <article class="section-card">
+            <div class="section-title"><h2>Read-only Status</h2></div>
+            <div class="info-list">
+              <div class="info-row"><span>Clock</span><strong>14:35</strong></div>
+              <div class="info-row"><span>Connection</span><strong class="accent-blue">Online</strong></div>
+              <div class="info-row"><span>Project</span><strong>Executive Meeting Room</strong></div>
+            </div>
+          </article>
+          <article class="section-card">
+            <div class="section-title"><h2>QR Code</h2></div>
+            <div class="qr-placeholder">
+              <div class="qr-box">QR</div>
+              <p>Placeholder<br>WebGUI URL</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
